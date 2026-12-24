@@ -14,6 +14,10 @@ cp ../docs/index.html ../docs/default.js ../docs/youtube.js ../docs/app.js ../do
 javac -encoding UTF-8 -cp /usr/share/java/json-android.jar -d build/test src/my/balaskomen/Replies.java test/RepliesTest.java
 java -cp build/test:/usr/share/java/json-android.jar my.balaskomen.RepliesTest ../docs/default.js
 
+# Nombor versi pada skrip hanya untuk cache browser; dalam app ia tidak diperlukan.
+sed -i -E 's/\.js\?v=[0-9]+/.js/' build/assets/index.html
+cp ../docs/channel.js build/assets/
+
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -A build/assets -I "$JAR" -0 arsc -F build/raw.apk
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$JAR" -d build/classes $(find src build/gen -name '*.java')
 dalvik-exchange --dex --min-sdk-version=23 --output=build/classes.dex build/classes
