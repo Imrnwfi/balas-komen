@@ -1,4 +1,0 @@
-<!DOCTYPE html><html lang="ms"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Semak logo</title><pre id="o"></pre><script>
-const T=['Touch n Go eWallet','Shopee Malaysia','MAE by Maybank2u','MyJPJ','myASNB','Setel','THiJARI Tabung Haji','KWSP i-Akaun','CelcomDigi','MyBSN','AEON Bank Malaysia','MySTR','BIMB Mobile Bank Islam','Boost eWallet','MyDigital ID','MyKasih','Hotlink','CIMB OCTO MY','Wise','RHB Mobile Banking','Easybook','myPTPTN','Lalamove','Wahed'];
-(async()=>{for(const t of T){try{const j=await(await fetch('https://itunes.apple.com/search?'+new URLSearchParams({term:t,country:'my',entity:'software',limit:4}))).json();
-o.append(t+' => '+j.results.map(r=>r.trackId+' '+r.trackName+' ('+r.sellerName+')').join(' ; ')+'\n')}catch(e){o.append(t+' => GAGAL\n')}await new Promise(r=>setTimeout(r,3300))}o.append('SIAP\n')})()</script></html>

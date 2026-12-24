@@ -286,3 +286,30 @@ if(native){$('send').hidden=true;$('bYt').hidden=true;refreshStatus()}
 else if(isAndroid){let first=true;try{first=localStorage.getItem('balas-komen-app')!=='1.2'}catch(e){}
   if(first)$('install').hidden=false;
   document.querySelector('#install a').addEventListener('click',()=>{try{localStorage.setItem('balas-komen-app','1.2')}catch(e){}})}
+
+/* Masukkan app dari channel sekali sahaja. Petak yang sudah ada tidak digandakan. */
+async function addChannel(){
+  const FLAG='balas-komen-channel',list=window.CHANNEL||[];
+  try{if(native||!list.length||localStorage.getItem(FLAG))return}catch(e){return}
+  const same=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');
+  try{
+    const ids=list.map(c=>c.store).filter(Boolean).join(',');
+    const j=await(await fetch('https://itunes.apple.com/lookup?country=my&id='+ids)).json();
+    const by=new Map(j.results.map(r=>[r.trackId,r])),got=new Map();
+    if(!by.size)return;
+    toast('Memasukkan app dari channel anda...');
+    await Promise.all(list.map(async c=>{const r=by.get(c.store);if(r)try{got.set(c,await readLogo(await getBlob(r.artworkUrl100)))}catch(e){}}));
+    const before=JSON.stringify(db),fresh=[],replies=[];
+    for(const c of list){
+      const names=[c.name,by.has(c.store)?shortName(by.get(c.store).trackName):c.name].map(same);
+      let t=db.tiles.find(t=>names.includes(same(t.name)));
+      if(!t){t={id:uid(),name:c.name,icon:'',color:c.color||PLAIN[0],...got.get(c)};fresh.push(t)}
+      for(const [what,id] of c.v)replies.push({id:uid(),tile:t.id,text:`Cara ${what} ada dalam video ni ya: https://youtu.be/${id}`});
+    }
+    const at=db.tiles.findIndex(t=>!t.icon);
+    db.tiles.splice(at<0?db.tiles.length:at,0,...fresh);db.replies.push(...replies);
+    try{localStorage.setItem(FLAG,'1')}catch(e){}
+    save(`${fresh.length} petak dari channel anda dimasukkan`,before);
+  }catch(e){}
+}
+addChannel();
