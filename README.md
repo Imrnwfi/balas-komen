@@ -19,9 +19,13 @@ Perlukan Android 6 atau lebih baharu.
 
 Untuk kembali ke keyboard biasa, tekan **ABC**.
 
+## Cari komen kerap di YouTube
+
+Web boleh membaca sehingga 1,000 komen awam terbaru dan mengumpulkan yang serupa. Anda perlukan API key YouTube Data API v3 sendiri; caranya ada dalam web. Jangan letak key dalam repo ini.
+
 ## Privasi
 
-Keyboard tiada kebenaran internet, jadi ia tidak boleh menghantar apa yang ditaip ke mana-mana. Web menyimpan jawapan dalam browser anda sahaja. Jawapan peribadi tidak masuk ke repo ini; hanya contoh dalam `docs/default.js` yang awam.
+Keyboard tiada kebenaran internet, jadi ia tidak boleh menghantar apa yang ditaip ke mana-mana. Web menyimpan jawapan dan API key dalam browser anda sahaja. Jawapan peribadi tidak masuk ke repo ini; hanya contoh dalam `docs/default.js` yang awam.
 
 ## Bina semula APK
 

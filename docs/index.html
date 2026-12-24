@@ -64,6 +64,15 @@ input[type=checkbox]{width:21px;height:21px;accent-color:var(--brand)}
 .row>.grow{flex:1}
 .catline{display:flex;gap:8px;margin-bottom:8px}
 .catline input{min-width:0;flex:1}
+.steps{padding-left:22px;display:grid;gap:7px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.group{padding:13px 14px 14px;display:grid;gap:8px}
+.group b{font-size:15px;color:var(--brand)}
+.group summary{min-height:36px;font-size:15px}
+.group details li{font-size:15px;color:var(--muted);white-space:pre-wrap}
+.group details a{color:var(--brand)}
+.group>.cap{justify-self:start;background:var(--tray)}
+.quote{background:var(--tray);border-radius:8px;padding:11px 13px;color:var(--ink);white-space:pre-wrap;max-height:120px;overflow:auto}
 .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:var(--page);border-radius:8px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 32px);min-height:46px}
 .toast button{font-weight:700;padding:8px 10px;text-decoration:underline}
 @media(min-width:900px){.cols{display:grid;grid-template-columns:1fr 400px;gap:44px;align-items:start}#try{margin-top:0;position:sticky;top:16px}}
@@ -85,6 +94,7 @@ input[type=checkbox]{width:21px;height:21px;accent-color:var(--brand)}
       <div class="strip apps" id="apps" aria-label="App"></div>
       <div class="strip cats" id="cats" aria-label="Kategori"></div>
       <div class="bar"><button class="cap main" id="bAdd">Tambah jawapan</button><button class="cap" id="bSet">App &amp; kategori</button></div>
+      <button class="cap" id="bYt" style="width:100%;margin-bottom:14px">Cari komen kerap di YouTube</button>
       <ul id="list"></ul>
     </main>
     <section id="try">
@@ -99,11 +109,29 @@ input[type=checkbox]{width:21px;height:21px;accent-color:var(--brand)}
 
 <dialog id="dReply" aria-labelledby="tReply"><form id="fReply">
   <h2 id="tReply"></h2>
+  <p class="quote" id="rQuote" hidden></p>
   <label class="f">Jawapan<textarea id="rText" rows="5" required maxlength="5000"></textarea></label>
   <label class="f">Kategori<select id="rCat"></select></label>
   <fieldset><legend>Muncul di app</legend><div class="picks" id="rApps"></div><p class="hint">Biar kosong untuk semua app.</p></fieldset>
   <div class="row"><button class="cap main grow">Simpan jawapan</button><button type="button" class="cap" data-close>Batal</button></div>
   <div class="row" id="rMore"><button type="button" class="cap grow" id="rTop">Letak paling atas</button><button type="button" class="cap grow" id="rDel">Padam jawapan</button></div>
+</form></dialog>
+
+<dialog id="dYt" aria-labelledby="tYt"><form id="fYt">
+  <h2 id="tYt">Cari komen kerap di YouTube</h2>
+  <label class="f">Channel atau link video<input type="text" id="yWhere" required placeholder="@namachannel" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+  <label class="f">API key YouTube<input type="password" id="yKey" required autocomplete="off" style="width:100%;background:var(--key);border:1.5px solid var(--edge);border-radius:8px;padding:11px 12px"></label>
+  <p class="hint">Key disimpan dalam browser ini sahaja dan dihantar kepada YouTube sahaja.</p>
+  <details id="yHelp"><summary>Cara dapatkan API key percuma</summary><ol class="steps">
+    <li>Buka <a href="https://console.cloud.google.com/" target="_blank" rel="noopener" style="color:var(--brand)">Google Cloud Console</a> dan cipta projek baharu.</li>
+    <li>Cari "YouTube Data API v3" dan tekan Enable.</li>
+    <li>Buka Credentials, tekan Create credentials, pilih API key.</li>
+    <li>Hadkan key itu. Di Websites, masukkan <strong id="yOrigin"></strong>. Di API restrictions, pilih YouTube Data API v3 sahaja.</li>
+    <li>Salin key dan tampal di atas.</li></ol></details>
+  <div class="row"><button class="cap main grow" id="yGo">Baca komen</button><button type="button" class="cap" data-close>Tutup</button></div>
+  <p id="yMsg" role="status" style="color:var(--ink)" hidden></p>
+  <div class="picks" id="yOnly" hidden><label><input type="checkbox" id="yQ">Soalan sahaja</label></div>
+  <ul id="yOut"></ul>
 </form></dialog>
 
 <dialog id="dSet" aria-labelledby="tSet"><form id="fSet">
@@ -123,6 +151,7 @@ input[type=checkbox]{width:21px;height:21px;accent-color:var(--brand)}
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">Undo</button></div>
 
 <script src="default.js"></script>
+<script src="youtube.js"></script>
 <script>
 const $=id=>document.getElementById(id), native=window.BalasApp, KEY='balas-komen';
 const EXTRA=[
@@ -191,7 +220,8 @@ function insert(t){
 
 const checks=(box,items,on)=>box.replaceChildren(...items.map(a=>el('label',{},el('input',{type:'checkbox',value:a.id,checked:on(a)}),a.name)));
 const checked=box=>[...box.querySelectorAll('input:checked')].map(i=>i.value);
-function openReply(r){
+function openReply(r,quote){
+  $('rQuote').hidden=!quote;$('rQuote').textContent=quote||'';
   editing=r;$('tReply').textContent=r?'Ubah jawapan':'Tambah jawapan';
   $('rText').value=r?r.text:'';
   $('rCat').replaceChildren(...db.cats.map(c=>new Option(c.name,c.id)),new Option('Tanpa kategori',''));
@@ -231,6 +261,38 @@ $('fData').onsubmit=e=>{e.preventDefault();const before=JSON.stringify(db);
   try{db=clean(JSON.parse($('dText').value))}catch(x){$('dErr').hidden=false;return}
   $('dData').close();save(db.replies.length+' jawapan dimuatkan',before)};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+// YouTube: hanya di web, kerana app keyboard sengaja tiada internet.
+const YKEY='balas-komen-youtube';
+let groups=[],fromYt=false,shown=20;
+$('yOrigin').textContent=location.origin+'/*';
+$('bYt').onclick=()=>{
+  try{const o=JSON.parse(localStorage.getItem(YKEY))||{};$('yWhere').value=$('yWhere').value||o.where||'';$('yKey').value=$('yKey').value||o.key||''}catch(e){}
+  if(!$('yKey').value)$('yHelp').open=true;
+  $('dYt').showModal()};
+$('fYt').onsubmit=async e=>{e.preventDefault();
+  const where=$('yWhere').value.trim(),key=$('yKey').value.trim(),say=t=>{$('yMsg').hidden=false;$('yMsg').textContent=t};
+  $('yGo').disabled=true;groups=[];shown=20;drawGroups();say('Membaca komen...');
+  try{
+    const cs=await YT.read(where,key,10,n=>say(`Membaca komen... ${n} setakat ini`));
+    try{localStorage.setItem(YKEY,JSON.stringify({where,key}))}catch(x){}
+    $('yHelp').open=false;groups=YT.group(cs);
+    say(!cs.length?'Tiada komen dijumpai.':groups.length?`${cs.length} komen terbaru dibaca. ${groups.length} jenis komen ditanya atau disebut oleh lebih seorang.`:`${cs.length} komen dibaca, tetapi tiada yang serupa.`);
+  }catch(x){say(x.message)}
+  $('yGo').disabled=false;drawGroups()};
+function drawGroups(){
+  $('yOnly').hidden=!groups.length;
+  const gs=groups.filter(g=>!$('yQ').checked||g.question);
+  $('yOut').replaceChildren(...gs.slice(0,shown).map(g=>el('li',{className:'cap group'},
+    el('b',{textContent:g.people+' orang'}),el('div',{className:'quote',textContent:g.items[0].text}),
+    el('details',{},el('summary',{textContent:'Lihat komen'}),el('ul',{},...g.items.slice(0,15).map(c=>el('li',{},c.text+' ',
+      ...(c.video?[el('a',{href:`https://www.youtube.com/watch?v=${encodeURIComponent(c.video)}&lc=${encodeURIComponent(c.id)}`,target:'_blank',rel:'noopener',textContent:'Buka'})]:[]))))),
+    el('button',{type:'button',className:'cap',textContent:'Tulis jawapan',onclick:()=>{fromYt=true;$('dYt').close();openReply(null,g.items[0].text)}}))),
+    ...(gs.length>shown?[el('li',{},el('button',{type:'button',className:'cap',textContent:'Tunjuk lagi',onclick:()=>{shown+=20;drawGroups()}}))]:[]));
+}
+$('yQ').onchange=drawGroups;
+$('dReply').addEventListener('close',()=>{if(fromYt){fromYt=false;$('dYt').showModal()}});
+if(native)$('bYt').hidden=true;
 
 const isAndroid=/Android/i.test(navigator.userAgent);
 function sendUrl(){
