@@ -25,7 +25,7 @@ Web boleh membaca sehingga 1,000 komen awam terbaru dan mengumpulkan yang serupa
 
 ## Privasi
 
-Keyboard tiada kebenaran internet, jadi ia tidak boleh menghantar apa yang ditaip ke mana-mana. Semasa menambah app di web, nama yang dicari dihantar ke carian App Store Apple untuk mendapatkan logo. Web menyimpan jawapan dan API key dalam browser anda sahaja. Jawapan peribadi tidak masuk ke repo ini; hanya contoh dalam `docs/default.js` yang awam.
+Keyboard tiada kebenaran internet, jadi ia tidak boleh menghantar apa yang ditaip ke mana-mana. Semasa menambah app di web, nama yang dicari dihantar ke carian App Store Apple untuk mendapatkan logo. Link Google Play dan laman lain dihantar ke Microlink untuk tujuan yang sama. Web menyimpan jawapan dan API key dalam browser anda sahaja. Jawapan peribadi tidak masuk ke repo ini; hanya contoh dalam `docs/default.js` yang awam.
 
 ## Bina semula APK
 

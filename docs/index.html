@@ -88,7 +88,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
   <header id="homeBar"><h1>Balas Komen</h1><div class="links"><button class="link" id="bYt">Baca YouTube</button><button class="link" id="bBackup">Sandaran</button></div></header>
   <div class="note" id="setup" hidden><p id="setupText"></p><button class="btn main" id="setupBtn"></button></div>
   <div class="note" id="install" hidden>
-    <p>Pasang keyboard versi 1.2 dulu. Kalau dah ada versi lama, pasang terus di atasnya.</p>
+    <p>Pasang keyboard versi 1.2 atau lebih baharu dulu. Kalau dah ada versi lama, pasang terus di atasnya.</p>
     <a class="btn main" href="balas-komen.apk" download>Muat turun keyboard</a>
   </div>
   <main id="view"></main>
@@ -98,7 +98,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 
 <dialog id="dApp" aria-labelledby="tApp"><form id="fApp">
   <h2 id="tApp">Tambah app</h2>
-  <input type="search" id="aFind" aria-label="Nama app" placeholder="Nama app" autocomplete="off">
+  <input type="search" id="aFind" aria-label="Nama atau link app" placeholder="Nama atau link app" autocomplete="off">
   <p id="aMsg" class="hint" role="status"></p>
   <ul class="found" id="aOut"></ul>
   <div class="row"><button type="button" class="btn grow" id="aOwn">Buat petak sendiri</button><button type="button" class="btn" data-close>Siap</button></div>
@@ -108,9 +108,9 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
   <h2 id="tTile"></h2>
   <div class="pad" id="tShow" style="width:122px"></div>
   <label class="f">Nama<input type="text" id="tName" required maxlength="40" autocomplete="off"></label>
-  <label class="f">Logo<input type="file" id="tLogo" accept="image/*"></label>
+  <div class="f"><label for="tLink" style="font-weight:500">Ambil logo dari link app</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="tLink" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://"><button type="button" class="btn" style="white-space:nowrap;flex:none" id="tGet">Ambil</button></div><p class="hint" id="tMsg" role="status"></p></div>
+  <label class="f">Atau pilih gambar logo<input type="file" id="tLogo" accept="image/*"></label>
   <label class="f">Warna petak<input type="color" id="tColor"></label>
-  <p class="hint">Bila logo dipilih, warna petak ikut warna logo.</p>
   <div class="row"><button class="btn main grow">Simpan petak</button><button type="button" class="btn" data-close>Batal</button></div>
   <div class="more" id="tMore"><button type="button" class="link" id="tFirst">Letak paling depan</button><button type="button" class="link" id="tDel">Padam petak</button></div>
 </form></dialog>

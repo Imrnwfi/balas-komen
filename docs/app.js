@@ -91,7 +91,7 @@ function openApps(){
     $('aMsg').textContent='Membaca app dalam telefon ini...';
     setTimeout(()=>{try{installed=JSON.parse(native.apps())}catch(e){installed=[]}
       $('aMsg').textContent=installed.length?'App dalam telefon ini.':'Senarai app tidak dapat dibaca. Buat petak sendiri.';showInstalled()},60);
-  }else $('aMsg').textContent='Taip nama app dalam tutorial anda. Logo dan warna diambil automatik.';
+  }else $('aMsg').textContent='Taip nama app, atau tampal link dari Google Play, App Store atau laman app itu.';
 }
 const seen='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);e.target.src=native.icon(e.target.dataset.pkg)}}),{rootMargin:'200px'}):null;
 function rowFor(name,img,getBlob){
@@ -113,8 +113,8 @@ function showInstalled(){
 function toBlob(u){const [h,b]=u.split(','),s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:h.slice(5,h.indexOf(';'))})}
 /* Nama di App Store selalunya "Nama: slogan". */
 const shortName=s=>s.split(/\s*(?:[:|–—]|\s-\s)\s*/)[0].trim()||s;
-async function searchStore(){
-  const q=$('aFind').value.trim(),me=++seq;
+async function searchStore(word){
+  const q=word||$('aFind').value.trim(),me=++seq;
   if(q.length<2){$('aOut').replaceChildren();return}
   $('aMsg').textContent='Mencari...';
   try{
@@ -125,20 +125,82 @@ async function searchStore(){
     $('aOut').replaceChildren(...list.map(a=>rowFor(shortName(a.trackName),el('img',{className:'logo',alt:'',src:a.artworkUrl100}),async()=>(await fetch(a.artworkUrl100,{cache:'reload'})).blob())));
   }catch(e){if(me===seq)$('aMsg').textContent='Carian tidak dapat dibuat. Semak internet, atau buat petak sendiri.'}
 }
-$('aFind').oninput=()=>{if(native){if(installed)showInstalled();return}clearTimeout(wait);wait=setTimeout(searchStore,400)};
-$('fApp').onsubmit=e=>{e.preventDefault();if(!native){clearTimeout(wait);searchStore()}};
-$('aOwn').onclick=()=>{const n=$('aFind').value.trim();$('dApp').close();openTile(null,n)};
+const find=()=>{const u=linkIn($('aFind').value.trim());if(u)addByLink(u);else if(!native)searchStore();else if(installed){$('aMsg').textContent='App dalam telefon ini.';showInstalled()}};
+$('aFind').oninput=()=>{seq++;clearTimeout(wait);wait=setTimeout(find,native?0:400)};
+$('fApp').onsubmit=e=>{e.preventDefault();clearTimeout(wait);find()};
+$('aOwn').onclick=()=>{const v=$('aFind').value.trim(),n=linkIn(v)?'':v;$('dApp').close();openTile(null,n)};
+
+/* Link app. App Store dibaca terus dari Apple. Google Play dan laman lain melalui Microlink,
+   kerana laman itu tidak membenarkan browser membacanya terus. */
+const linkIn=s=>{const m=s.match(/https?:\/\/\S+/i)||(/^(?:play\.google|apps\.apple|www\.)\S+\.\S+/i.test(s)?['https://'+s]:null);
+  if(!m)return null;try{return new URL(m[0].replace(/[)\].,]+$/,''))}catch(e){return null}};
+const playId=u=>/(^|\.)play\.google\.com$/.test(u.hostname)?u.searchParams.get('id')||'':'';
+const tidy=s=>shortName((s||'').replace(/\s*[-–|]\s*(apps on google play|aplikasi di google play|google play|app store)\s*$/i,'').trim());
+const getBlob=async u=>{const r=await fetch(u,{cache:'reload'});const b=await r.blob();if(!r.ok||!b.type.startsWith('image/'))throw Error('gambar');return b};
+/* Nama yang boleh dicari jika logo tidak dapat diambil dari link. */
+function guessFrom(u){
+  const skip=/^(com|my|org|net|io|co|gov|edu|app|apps|android|mobile|www|play|editor|client|prod|release|id|sg)$/;
+  const parts=(playId(u)||u.hostname).toLowerCase().split(/[._]/);
+  return parts.filter(w=>!skip.test(w)).slice(0,2).join(' ')||parts.join(' ');
+}
+async function fromLink(u){
+  const apple=/(^|\.)(apps|itunes)\.apple\.com$/.test(u.hostname)&&u.pathname.match(/id(\d+)/);
+  if(apple){
+    const land=(u.pathname.match(/^\/([a-z]{2})\//)||[])[1]||'my';
+    const j=await(await fetch(`https://itunes.apple.com/lookup?id=${apple[1]}&country=${land}`)).json(),a=j.results&&j.results[0];
+    if(!a||!a.artworkUrl100)throw Error('tiada');
+    return {name:shortName(a.trackName),blob:await getBlob(a.artworkUrl100)};
+  }
+  const api='https://api.microlink.io/?'+new URLSearchParams({url:u.href});
+  const j=await(await fetch(api)).json(),d=j.data;
+  if(j.status!=='success'||!d)throw Error('tiada');
+  // Di Google Play, "logo" ialah logo Google Play sendiri; ikon app ada dalam "image".
+  const play=!!playId(u),field=!play&&d.logo?'logo':'image',src=d[field]&&d[field].url;
+  const name=play?tidy(d.title):tidy(d.publisher||d.title);
+  if(!src||!/^https:/.test(src))throw Object.assign(Error('tiada'),{guess:name});
+  try{return {name,blob:await getBlob(src)}}
+  catch(e){
+    try{return {name,blob:await getBlob(api+'&embed='+field+'.url')}}
+    catch(x){throw Object.assign(Error('gambar'),{guess:name})}
+  }
+}
+function fromPhone(u){const a=(installed||[]).find(a=>a.pkg===playId(u));return a?{name:a.name,blob:toBlob(native.icon(a.pkg))}:null}
+const ONLY_WEB='App dari link ini tiada dalam telefon. Tampal link ini di web, kerana app keyboard tiada internet.';
+async function addByLink(u){
+  const me=++seq,say=t=>$('aMsg').textContent=t;$('aOut').replaceChildren();
+  if(native){const a=fromPhone(u);if(!a)return say(ONLY_WEB);say('Tekan app untuk tambah.');return showLinked(a)}
+  say('Mengambil logo dari link...');
+  try{const a=await fromLink(u);if(me!==seq)return;say('Tekan app untuk tambah.');showLinked(a)}
+  catch(e){if(me!==seq)return;await searchStore(e.guess||guessFrom(u));
+    if($('aOut').children.length)say('Logo tidak dapat diambil dari link itu. Ini app yang serupa di App Store.');
+    else say('Logo tidak dapat diambil dari link itu. Simpan gambar logo, kemudian tekan Buat petak sendiri.')}
+}
+async function showLinked(a){
+  const l=await readLogo(a.blob);$('aOut').replaceChildren(rowFor(a.name||'App',el('img',{className:'logo',alt:'',src:l.icon}),async()=>a.blob));
+}
 
 /* Ubah petak */
 let tile=null,icon='';
 function showTile(){$('tShow').replaceChildren(logoOf({icon,name:$('tName').value}),el('span',{textContent:$('tName').value||'Nama'}));paint($('tShow'),$('tColor').value)}
 function openTile(t,name=''){
   tile=t;icon=t?t.icon:'';$('tTile').textContent=t?'Ubah petak':'Petak baharu';
-  $('tName').value=t?t.name:name;$('tColor').value=t?t.color:PLAIN[db.tiles.length%4];$('tLogo').value='';$('tMore').hidden=!t;showTile();$('dTile').showModal();
+  $('tName').value=t?t.name:name;$('tColor').value=t?t.color:PLAIN[db.tiles.length%4];$('tLogo').value='';$('tLink').value='';$('tMsg').textContent='Warna petak ikut warna logo.';$('tMore').hidden=!t;showTile();$('dTile').showModal();
 }
 $('tName').oninput=$('tColor').oninput=showTile;
 $('tLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const l=await readLogo(f);icon=l.icon;$('tColor').value=l.color;showTile()}catch(x){toast('Gambar ini tidak dapat dibaca. Guna PNG atau JPG.')}};
+$('tGet').onclick=async()=>{
+  const u=linkIn($('tLink').value.trim()),say=t=>$('tMsg').textContent=t,mine=tile;
+  if(!u)return say('Tampal link penuh, bermula dengan https://');
+  $('tGet').disabled=true;say('Mengambil logo dari link...');
+  try{
+    if(native&&!installed)installed=JSON.parse(native.apps());
+    const a=native?fromPhone(u):await fromLink(u);
+    if(!a)say(ONLY_WEB);
+    else{const l=await readLogo(a.blob);if(tile===mine&&$('dTile').open){icon=l.icon;$('tColor').value=l.color;if(!$('tName').value.trim())$('tName').value=(a.name||'').slice(0,40);showTile();say('Logo dan warna diambil. Tekan Simpan petak.')}}
+  }catch(e){say('Logo tidak dapat diambil dari link itu. Cuba cari nama app di Tambah app, atau pilih gambar logo di bawah.')}
+  $('tGet').disabled=false};
+$('tLink').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('tGet').click()}};
 $('fTile').onsubmit=e=>{e.preventDefault();const name=$('tName').value.trim();if(!name)return $('tName').focus();
   const v={name,icon,color:$('tColor').value};tile?Object.assign(tile,v):db.tiles.push({id:uid(),...v});$('dTile').close();save('Petak disimpan')};
 $('tFirst').onclick=()=>{db.tiles=[tile,...db.tiles.filter(t=>t!==tile)];$('dTile').close();save('Petak diletak paling depan')};
