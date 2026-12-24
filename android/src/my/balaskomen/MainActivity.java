@@ -24,7 +24,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        web.setBackgroundColor(getResources().getColor(R.color.tray));
+        web.setBackgroundColor(getResources().getColor(R.color.paper));
         web.getSettings().setJavaScriptEnabled(true);
         web.addJavascriptInterface(new Bridge(), "BalasApp");
         web.setWebViewClient(new WebViewClient() {

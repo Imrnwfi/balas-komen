@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 export KEY_PASS
 JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 rm -rf build; mkdir -p build/gen build/classes build/test build/assets
-cp ../docs/index.html ../docs/default.js ../docs/youtube.js build/assets/
+cp ../docs/index.html ../docs/default.js ../docs/youtube.js ../docs/archivo.woff2 build/assets/
 
 javac -encoding UTF-8 -cp /usr/share/java/json-android.jar -d build/test src/my/balaskomen/Replies.java test/RepliesTest.java
 java -cp build/test:/usr/share/java/json-android.jar my.balaskomen.RepliesTest ../docs/default.js

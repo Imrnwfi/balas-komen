@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="tray">#DCE5E1</color><color name="key">#FFFFFF</color><color name="edge">#B4C4BD</color>
-    <color name="ink">#15302A</color><color name="muted">#4C635B</color>
-    <color name="brand">#0B6B4B</color><color name="on_brand">#FFFFFF</color><color name="pressed">#FFE08A</color>
-    <color name="icon_bg">#0B6B4B</color>
+    <color name="cover">#FFCB05</color>
+    <color name="on_cover">#1C1B17</color>
+    <color name="paper">#FFFFFF</color>
+    <color name="ink">#1C1B17</color>
+    <color name="muted">#625F55</color>
+    <color name="rule">#DEDBD0</color>
+    <color name="tray">#ECEAE2</color>
+    <color name="key">#FFFFFF</color>
+    <color name="pressed">#FFE890</color>
+    <color name="icon_bg">#FFCB05</color>
 </resources>

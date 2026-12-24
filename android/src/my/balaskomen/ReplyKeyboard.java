@@ -2,6 +2,7 @@ package my.balaskomen;
 
 import android.content.Intent;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
@@ -45,23 +46,29 @@ public class ReplyKeyboard extends InputMethodService {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(color(R.color.tray));
-        root.setPadding(0, dp(6), 0, dp(6));
+        root.setPadding(0, 0, 0, dp(6));
 
         appRow = new LinearLayout(this);
-        root.addView(strip(appRow));
+        HorizontalScrollView apps = strip(appRow);
+        apps.setBackgroundColor(color(R.color.cover));
+        apps.setPadding(0, dp(6), 0, 0);
+        root.addView(apps);
         catRow = new LinearLayout(this);
-        root.addView(strip(catRow));
+        HorizontalScrollView cats = strip(catRow);
+        cats.setBackgroundColor(color(R.color.paper));
+        root.addView(cats);
 
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
-        list.setPadding(dp(8), dp(2), dp(8), dp(2));
+        list.setBackgroundColor(color(R.color.paper));
         listScroll = new ScrollView(this);
+        listScroll.setBackgroundColor(color(R.color.paper));
         listScroll.addView(list);
         boolean wide = getResources().getConfiguration().screenHeightDp < 480;
         root.addView(listScroll, new LinearLayout.LayoutParams(MATCH, dp(wide ? 92 : 212)));
 
         LinearLayout keys = new LinearLayout(this);
-        keys.setPadding(dp(5), dp(4), dp(5), 0);
+        keys.setPadding(dp(5), dp(6), dp(5), 0);
         addKey(keys, "ABC", "Tukar ke keyboard biasa", 1.1f, new View.OnClickListener() {
             @Override public void onClick(View v) { switchBack(); }
         });
@@ -152,8 +159,8 @@ public class ReplyKeyboard extends InputMethodService {
             t.setEllipsize(TextUtils.TruncateAt.END);
             t.setGravity(Gravity.CENTER_VERTICAL);
             t.setMinHeight(dp(48));
-            t.setPadding(dp(14), dp(9), dp(14), dp(11));
-            t.setBackground(keycap(color(R.color.key)));
+            t.setPadding(dp(16), dp(10), dp(16), dp(10));
+            t.setBackground(pressable(new ColorDrawable(color(R.color.paper)), new ColorDrawable(color(R.color.pressed))));
             t.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -161,7 +168,9 @@ public class ReplyKeyboard extends InputMethodService {
                 }
             });
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(MATCH, WRAP);
-            p.setMargins(0, dp(3), 0, dp(3));
+            View rule = new View(this);
+            rule.setBackgroundColor(color(R.color.rule));
+            list.addView(rule, new LinearLayout.LayoutParams(MATCH, Math.max(1, dp(1))));
             list.addView(t, p);
         }
         if (found.isEmpty()) {
@@ -185,13 +194,20 @@ public class ReplyKeyboard extends InputMethodService {
         if (on) t.setTypeface(Typeface.DEFAULT_BOLD);
         if (isApp) {
             GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(dp(21));
-            bg.setColor(on ? color(R.color.brand) : 0);
+            float r = dp(5);
+            bg.setCornerRadii(new float[] {r, r, r, r, 0, 0, 0, 0});
+            bg.setColor(on ? color(R.color.paper) : 0);
             t.setBackground(bg);
-            t.setTextColor(color(on ? R.color.on_brand : R.color.ink));
+            t.setTextColor(color(on ? R.color.ink : R.color.on_cover));
         } else {
-            t.setTextColor(color(on ? R.color.brand : R.color.muted));
-            if (on) t.setPaintFlags(t.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+            t.setTextColor(color(on ? R.color.ink : R.color.muted));
+            if (on) {
+                LayerDrawable line = new LayerDrawable(new Drawable[] {
+                        new ColorDrawable(color(R.color.ink)), new ColorDrawable(color(R.color.paper))});
+                line.setLayerInset(1, 0, 0, 0, dp(3));
+                t.setBackground(line);
+                t.setPadding(dp(14), 0, dp(14), 0);
+            }
         }
         t.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -280,23 +296,20 @@ public class ReplyKeyboard extends InputMethodService {
         return t;
     }
 
-    private Drawable keycap(int fill) {
+    private Drawable keycap(int fill) { return pressable(cap(fill), cap(color(R.color.pressed))); }
+
+    private static Drawable pressable(Drawable normal, Drawable pressed) {
         StateListDrawable s = new StateListDrawable();
-        s.addState(new int[] {android.R.attr.state_pressed}, cap(color(R.color.pressed)));
-        s.addState(new int[0], cap(fill));
+        s.addState(new int[] {android.R.attr.state_pressed}, pressed);
+        s.addState(new int[0], normal);
         return s;
     }
 
     private Drawable cap(int fill) {
-        GradientDrawable edge = new GradientDrawable();
-        edge.setCornerRadius(dp(8));
-        edge.setColor(color(R.color.edge));
-        GradientDrawable top = new GradientDrawable();
-        top.setCornerRadius(dp(8));
-        top.setColor(fill);
-        LayerDrawable l = new LayerDrawable(new Drawable[] {edge, top});
-        l.setLayerInset(1, 0, 0, 0, dp(2));
-        return l;
+        GradientDrawable d = new GradientDrawable();
+        d.setCornerRadius(dp(5));
+        d.setColor(fill);
+        return d;
     }
 
     @SuppressWarnings("deprecation")

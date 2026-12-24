@@ -5,97 +5,121 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Balas Komen</title>
 <meta name="description" content="Urus jawapan komen dan hantar ke keyboard Android.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B6B4B'/><path d='M7 8h18v12H15l-5 5v-5H7z' fill='%23fff'/></svg>">
+<meta name="theme-color" content="#FFCB05">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23FFCB05'/><path d='M6 7h20v14H15l-6 6v-6H6z' fill='%231C1B17'/></svg>">
 <style>
-:root{color-scheme:light;--tray:#DCE5E1;--page:#F3F7F5;--key:#fff;--edge:#B4C4BD;--ink:#15302A;--muted:#4C635B;--brand:#0B6B4B;--on:#fff;--warm:#FFE08A;--warm-ink:#3D2E00}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--tray:#17211E;--page:#0F1715;--key:#2A3833;--edge:#070C0A;--ink:#E8F1ED;--muted:#A3B7AF;--brand:#57CFA0;--on:#06281C;--warm:#6B5510;--warm-ink:#FFF3CF}}
+@font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--cover:#FFCB05;--paper:#fff;--ink:#1C1B17;--muted:#625F55;--rule:#DEDBD0;--tray:#ECEAE2;--key:#fff;--fill:#1C1B17;--on-fill:#fff;--mark:#FFE890}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--cover:#E5B500;--paper:#201F1B;--ink:#F3F0E6;--muted:#ACA796;--rule:#3B3931;--tray:#2C2A25;--key:#3D3B34;--fill:#F3F0E6;--on-fill:#1C1B17;--mark:#5C4B0C}}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{font:16px/1.45 Roboto,system-ui,sans-serif;background:var(--page);color:var(--ink);padding-bottom:96px;overflow-wrap:anywhere}
+html{background:var(--paper)}
+body{font:400 17px/1.4 Archivo,Roboto,system-ui,sans-serif;color:var(--ink);padding-bottom:104px;overflow-wrap:anywhere}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-.wrap{max-width:1060px;margin:auto;padding:0 16px}
-header{display:flex;align-items:center;gap:8px;padding:18px 0 10px}
-h1{font-size:26px;letter-spacing:-.02em;line-height:1.1;flex:1}
-h2{font-size:19px;letter-spacing:-.01em}
-p{color:var(--muted)}
-.cap{background:var(--key);border-radius:8px;box-shadow:0 2px 0 var(--edge)}
-button.cap{min-height:46px;padding:8px 15px}
-button.cap:active{background:var(--warm);color:var(--warm-ink);transform:translateY(1px);box-shadow:0 1px 0 var(--edge)}
-.main{background:var(--brand)!important;color:var(--on)!important;font-weight:600}
-.setup{background:var(--warm);color:var(--warm-ink);border-radius:8px;padding:14px;margin:4px 0 12px;display:grid;gap:10px}
-.setup p{color:inherit}
-.setup button,.setup a{justify-self:start}
-.strip{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 12px}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,h3{font-stretch:75%;font-weight:800;line-height:1}
+h1{font-size:46px;letter-spacing:-.015em}
+h2{font-size:30px}
+h3{font-size:22px}
+.wrap{max-width:1080px;margin:auto;padding:0 18px}
+.cover{background:var(--cover);color:#1C1B17}
+.cover :focus-visible{outline-color:#1C1B17}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:26px 0 18px}
+.text{min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;font-weight:500}
+header .text{margin-bottom:-9px}
+
+.strip{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 8px}
 .strip::-webkit-scrollbar{display:none}
-.strip button{min-height:44px;padding:0 14px;white-space:nowrap;border-radius:22px;flex:none}
-.apps button[aria-pressed=true]{background:var(--brand);color:var(--on);font-weight:600}
-.cats button{color:var(--muted)}
-.cats button[aria-pressed=true]{color:var(--brand);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-.bar{display:flex;gap:10px;margin:10px 0 14px}
-.bar .main{flex:1}
-ul{list-style:none;padding:0;display:grid;gap:9px}
-.reply{width:100%;text-align:left;padding:12px 14px!important;display:grid;gap:3px;white-space:pre-wrap}
-.reply small{color:var(--muted);font-size:13.5px}
-.reply:active small{color:inherit}
-.empty{padding:28px 8px;text-align:center}
-#try{margin-top:36px}
-.comment{padding:12px 0 10px;color:var(--ink)}
-.comment b{display:block;font-size:14px;color:var(--muted);font-weight:500}
-textarea,input[type=text],select{width:100%;background:var(--key);border:1.5px solid var(--edge);border-radius:8px;padding:11px 12px}
-textarea{resize:vertical;min-height:84px}
-.kb{background:var(--tray);border-radius:0 0 8px 8px;padding:6px 8px 10px;margin-top:10px}
-.kb .strip{margin:0 -8px;padding:0 6px}
-.kb ul{height:230px;overflow:auto;padding:4px 0;align-content:start;gap:7px}
-.kb .reply{font-size:15px;padding:9px 13px!important}
-.send{position:fixed;inset:auto 0 0;background:var(--tray);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-.send button{display:block;width:100%;max-width:1028px;margin:auto}
-dialog{border:0;border-radius:14px;background:var(--page);color:var(--ink);width:min(520px,calc(100% - 24px));padding:18px;margin:auto;max-height:90dvh;overflow:auto}
-dialog::backdrop{background:#0009}
-dialog form{display:grid;gap:14px}
-dialog label.f,fieldset{display:grid;gap:6px;border:0;padding:0;font-weight:500;min-width:0}
-legend{margin-bottom:6px;font-weight:500}
-.hint{font-weight:400;font-size:14.5px}
-.picks{display:flex;flex-wrap:wrap;gap:4px 18px}
-.picks label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:400}
-input[type=checkbox]{width:21px;height:21px;accent-color:var(--brand)}
-.row{display:flex;gap:9px;flex-wrap:wrap}
-.row>.grow{flex:1}
-.catline{display:flex;gap:8px;margin-bottom:8px}
+.strip button{flex:none;white-space:nowrap;min-height:46px;padding:0 13px}
+.strip button:focus-visible{outline-offset:-4px}
+.apps button{border-radius:5px 5px 0 0;font-weight:500}
+.apps button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:700}
+.cats{border-bottom:1px solid var(--rule)}
+.cats button{color:var(--muted);min-height:50px}
+.cats button span{font-size:14px;margin-left:5px;font-variant-numeric:tabular-nums}
+.cats button[aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px var(--ink)}
+.tools{display:flex;justify-content:space-between;gap:16px;padding:8px 0 0}
+
+.note{background:var(--fill);color:var(--on-fill);padding:16px 18px;margin:0 -18px;display:grid;gap:12px;justify-items:start}
+.note .btn{background:var(--cover);color:#1C1B17}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 17px;border-radius:5px;border:1.5px solid var(--ink);font-weight:600;text-decoration:none}
+.btn:active{background:var(--mark);color:var(--ink)}
+.main{background:var(--fill);color:var(--on-fill)}
+.btn:disabled{opacity:.5}
+
+ul{list-style:none;padding:0}
+#list h3{padding:26px 0 9px}
+#list li,#kList li{border-top:1px solid var(--rule)}
+.reply{display:block;width:100%;text-align:left;padding:14px 0;white-space:pre-wrap}
+.reply:active{background:var(--mark)}
+.reply small{display:block;color:var(--muted);font-size:14px;margin-top:3px}
+.empty{color:var(--muted);padding:32px 0}
+
+#try{margin-top:56px;padding-bottom:20px}
+.comment{padding:12px 0}
+.comment b{display:block;font-size:14px;color:var(--muted);font-weight:400}
+textarea,input[type=text],input[type=password],select{width:100%;background:var(--key);border:1.5px solid var(--muted);border-radius:5px;padding:11px 12px;min-height:48px}
+textarea{resize:vertical;min-height:84px;display:block}
+.kb{margin-top:14px;border:1px solid var(--rule);background:var(--paper);overflow:hidden}
+.kb .strip{margin:0;padding:0 6px}
+.kb .apps{background:var(--cover);color:#1C1B17;padding-top:6px}
+.kb .strip button{font-size:15px;min-height:42px;padding:0 11px}
+#kList{height:236px;overflow:auto;padding:0 16px}
+#kList li:first-child{border-top:0}
+#kList .reply{font-size:15.5px;padding:11px 0}
+
+.send{position:fixed;inset:auto 0 0;background:var(--paper);border-top:1px solid var(--rule);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.send div{max-width:1044px;margin:auto;display:flex;gap:10px}
+.send .main{flex:1}
+
+dialog{border:0;background:var(--paper);color:var(--ink);width:100%;max-width:560px;max-height:92dvh;overflow:auto;padding:24px 18px calc(18px + env(safe-area-inset-bottom));margin:auto auto 0}
+dialog::backdrop{background:#1C1B1799}
+dialog form{display:grid;gap:18px}
+.f,fieldset{display:grid;gap:7px;border:0;padding:0;font-weight:600;min-width:0}
+.f>*{font-weight:400}
+legend{padding:0;margin-bottom:7px;font-weight:600}
+.hint{color:var(--muted);font-weight:400;font-size:15px}
+.picks{display:flex;flex-wrap:wrap;gap:0 22px}
+.picks label{display:flex;align-items:center;gap:9px;min-height:46px;font-weight:400}
+input[type=checkbox]{width:21px;height:21px;accent-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.grow{flex:1}
+.more{display:flex;justify-content:space-between;border-top:1px solid var(--rule);padding-top:8px}
+.catline{display:flex;gap:14px;margin-bottom:9px}
 .catline input{min-width:0;flex:1}
-.steps{padding-left:22px;display:grid;gap:7px}
-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:4px}
-.group{padding:13px 14px 14px;display:grid;gap:8px}
-.group b{font-size:15px;color:var(--brand)}
-.group summary{min-height:36px;font-size:15px}
-.group details li{font-size:15px;color:var(--muted);white-space:pre-wrap}
-.group details a{color:var(--brand)}
-.group>.cap{justify-self:start;background:var(--tray)}
-.quote{background:var(--tray);border-radius:8px;padding:11px 13px;color:var(--ink);white-space:pre-wrap;max-height:120px;overflow:auto}
-.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:var(--page);border-radius:8px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 32px);min-height:46px}
-.toast button{font-weight:700;padding:8px 10px;text-decoration:underline}
-@media(min-width:900px){.cols{display:grid;grid-template-columns:1fr 400px;gap:44px;align-items:start}#try{margin-top:0;position:sticky;top:16px}}
+.quote{border-left:4px solid var(--cover);padding:2px 0 2px 13px;white-space:pre-wrap;max-height:130px;overflow:auto}
+.steps{padding-left:22px;display:grid;gap:8px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.group{display:grid;grid-template-columns:58px 1fr;border-top:1px solid var(--rule);padding:16px 0 8px}
+.count{font-stretch:70%;font-weight:800;font-size:38px;line-height:.9}
+.count small{display:block;font-size:14px;font-weight:400;font-stretch:100%;line-height:1.5;color:var(--muted)}
+.group .acts{display:flex;flex-wrap:wrap;gap:0 22px;align-items:start}
+.group details[open]{order:2;width:100%}
+.group details li{font-size:15.5px;color:var(--muted);white-space:pre-wrap;padding:5px 0}
+.toast{position:fixed;left:18px;right:18px;bottom:92px;margin:auto;max-width:480px;background:var(--fill);color:var(--on-fill);border-radius:5px;padding:6px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:50px;z-index:2}
+.toast button{font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+@media(min-width:560px){dialog{margin:auto;padding:28px}}
+@media(min-width:900px){h1{font-size:60px}.cols{display:grid;grid-template-columns:1fr 390px;gap:64px;align-items:start}#try{margin-top:28px;position:sticky;top:24px}.strip.apps,.strip.cats{margin:0 -13px;padding:0}.kb .strip.apps,.kb .strip.cats{margin:0;padding:0 6px}.kb .strip.apps{padding-top:6px}.reply:hover{background:var(--tray)}.note{margin:0;}}
 </style>
 </head>
 <body>
+<div class="cover"><div class="wrap">
+  <header><h1>Balas Komen</h1><button class="text" id="bBackup">Sandaran</button></header>
+  <div class="strip apps" id="apps" aria-label="App"></div>
+</div></div>
 <div class="wrap">
-  <header>
-    <h1>Balas Komen</h1>
-    <button class="cap" id="bBackup">Sandaran</button>
-  </header>
-  <div class="setup" id="setup" hidden><p id="setupText"></p><button class="cap" id="setupBtn"></button></div>
-  <div class="setup" id="install" hidden>
+  <div class="strip cats" id="cats" aria-label="Kategori"></div>
+  <div class="note" id="setup" hidden><p id="setupText"></p><button class="btn" id="setupBtn"></button></div>
+  <div class="note" id="install" hidden>
     <p>Kalau keyboard belum ada di telefon ini, muat turun dan pasang. Kemudian buka app Balas Komen untuk hidupkan keyboard.</p>
-    <a class="cap" href="balas-komen.apk" download style="padding:12px 15px;color:var(--ink)">Muat turun keyboard</a>
+    <a class="btn" href="balas-komen.apk" download>Muat turun keyboard</a>
   </div>
   <div class="cols">
     <main>
-      <div class="strip apps" id="apps" aria-label="App"></div>
-      <div class="strip cats" id="cats" aria-label="Kategori"></div>
-      <div class="bar"><button class="cap main" id="bAdd">Tambah jawapan</button><button class="cap" id="bSet">App &amp; kategori</button></div>
-      <button class="cap" id="bYt" style="width:100%;margin-bottom:14px">Cari komen kerap di YouTube</button>
-      <ul id="list"></ul>
+      <div class="tools"><button class="text" id="bYt">Cari komen kerap di YouTube</button><button class="text" id="bSet">App &amp; kategori</button></div>
+      <div id="list"></div>
     </main>
     <section id="try">
       <h2>Cuba di sini</h2>
@@ -105,7 +129,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
     </section>
   </div>
 </div>
-<div class="send" id="send"><button class="cap main" id="bSend">Hantar ke keyboard</button></div>
+<div class="send"><div><button class="btn" id="bAdd">Tambah</button><button class="btn main" id="bSend"></button></div></div>
 
 <dialog id="dReply" aria-labelledby="tReply"><form id="fReply">
   <h2 id="tReply"></h2>
@@ -113,23 +137,23 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <label class="f">Jawapan<textarea id="rText" rows="5" required maxlength="5000"></textarea></label>
   <label class="f">Kategori<select id="rCat"></select></label>
   <fieldset><legend>Muncul di app</legend><div class="picks" id="rApps"></div><p class="hint">Biar kosong untuk semua app.</p></fieldset>
-  <div class="row"><button class="cap main grow">Simpan jawapan</button><button type="button" class="cap" data-close>Batal</button></div>
-  <div class="row" id="rMore"><button type="button" class="cap grow" id="rTop">Letak paling atas</button><button type="button" class="cap grow" id="rDel">Padam jawapan</button></div>
+  <div class="row"><button class="btn main grow">Simpan jawapan</button><button type="button" class="btn" data-close>Batal</button></div>
+  <div class="more" id="rMore"><button type="button" class="text" id="rTop">Letak paling atas</button><button type="button" class="text" id="rDel">Padam jawapan</button></div>
 </form></dialog>
 
 <dialog id="dYt" aria-labelledby="tYt"><form id="fYt">
   <h2 id="tYt">Cari komen kerap di YouTube</h2>
   <label class="f">Channel atau link video<input type="text" id="yWhere" required placeholder="@namachannel" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
-  <label class="f">API key YouTube<input type="password" id="yKey" required autocomplete="off" style="width:100%;background:var(--key);border:1.5px solid var(--edge);border-radius:8px;padding:11px 12px"></label>
+  <label class="f">API key YouTube<input type="password" id="yKey" required autocomplete="off"></label>
   <p class="hint">Key disimpan dalam browser ini sahaja dan dihantar kepada YouTube sahaja.</p>
   <details id="yHelp"><summary>Cara dapatkan API key percuma</summary><ol class="steps">
-    <li>Buka <a href="https://console.cloud.google.com/" target="_blank" rel="noopener" style="color:var(--brand)">Google Cloud Console</a> dan cipta projek baharu.</li>
+    <li>Buka <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> dan cipta projek baharu.</li>
     <li>Cari "YouTube Data API v3" dan tekan Enable.</li>
     <li>Buka Credentials, tekan Create credentials, pilih API key.</li>
     <li>Hadkan key itu. Di Websites, masukkan <strong id="yOrigin"></strong>. Di API restrictions, pilih YouTube Data API v3 sahaja.</li>
     <li>Salin key dan tampal di atas.</li></ol></details>
-  <div class="row"><button class="cap main grow" id="yGo">Baca komen</button><button type="button" class="cap" data-close>Tutup</button></div>
-  <p id="yMsg" role="status" style="color:var(--ink)" hidden></p>
+  <div class="row"><button class="btn main grow" id="yGo">Baca komen</button><button type="button" class="btn" data-close>Tutup</button></div>
+  <p id="yMsg" role="status" hidden></p>
   <div class="picks" id="yOnly" hidden><label><input type="checkbox" id="yQ">Soalan sahaja</label></div>
   <ul id="yOut"></ul>
 </form></dialog>
@@ -137,8 +161,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <dialog id="dSet" aria-labelledby="tSet"><form id="fSet">
   <h2 id="tSet">App &amp; kategori</h2>
   <fieldset><legend>App dalam keyboard</legend><div class="picks" id="sApps"></div></fieldset>
-  <fieldset><legend>Kategori</legend><div id="sCats"></div><button type="button" class="cap" id="sAdd">Tambah kategori</button><p class="hint">Jawapan dalam kategori yang dibuang masih ada di bawah Semua.</p></fieldset>
-  <div class="row"><button class="cap main grow">Simpan pilihan</button><button type="button" class="cap" data-close>Batal</button></div>
+  <fieldset><legend>Kategori</legend><div id="sCats"></div><button type="button" class="btn" id="sAdd">Tambah kategori</button><p class="hint">Jawapan dalam kategori yang dibuang masih ada di bawah Semua.</p></fieldset>
+  <div class="row"><button class="btn main grow">Simpan pilihan</button><button type="button" class="btn" data-close>Batal</button></div>
 </form></dialog>
 
 <dialog id="dData" aria-labelledby="tData"><form id="fData">
@@ -146,7 +170,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <p>Salin teks ini dan simpan di tempat selamat. Untuk pindah ke telefon atau app, tampal teks yang sama di sana dan tekan Guna data ini.</p>
   <textarea id="dText" rows="7" spellcheck="false" aria-label="Data sandaran"></textarea>
   <p id="dErr" role="alert" hidden style="color:var(--ink);font-weight:600">Teks ini bukan data Balas Komen yang lengkap. Salin semula semuanya, dari { hingga }.</p>
-  <div class="row"><button type="button" class="cap main grow" id="dCopy">Salin data</button><button class="cap grow">Guna data ini</button><button type="button" class="cap" data-close>Tutup</button></div>
+  <div class="row"><button type="button" class="btn main grow" id="dCopy">Salin data</button><button class="btn grow">Guna data ini</button><button type="button" class="btn" data-close>Tutup</button></div>
 </form></dialog>
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">Undo</button></div>
 
@@ -191,27 +215,30 @@ function toast(m,before){
 }
 $('toastUndo').onclick=()=>{db=JSON.parse(undoState);save('Dikembalikan')};
 
-const visible=()=>db.replies.filter(r=>(!app||!r.apps.length||r.apps.includes(app))&&(!cat||r.cat===cat));
-function tabs(box,items,cur,all,pick){
+const inApp=r=>!app||!r.apps.length||r.apps.includes(app);
+const visible=()=>db.replies.filter(r=>inApp(r)&&(!cat||r.cat===cat));
+function tabs(box,items,cur,all,pick,count){
   const x=box.scrollLeft;
   box.replaceChildren(...[{id:'',name:all},...items].map(i=>{
-    const b=el('button',{type:'button',textContent:i.name,onclick:()=>{pick(i.id);draw()}});
+    const b=el('button',{type:'button',onclick:()=>{pick(i.id);draw()}},i.name,...(count?[el('span',{textContent:count(i.id)})]:[]));
     b.setAttribute('aria-pressed',i.id===cur);return b}));
   box.scrollLeft=x;
 }
 function draw(){
   const pa=v=>app=v, pc=v=>cat=v;
   tabs($('apps'),db.apps,app,'Semua app',pa);tabs($('kApps'),db.apps,app,'Semua app',pa);
-  tabs($('cats'),db.cats,cat,'Semua',pc);tabs($('kCats'),db.cats,cat,'Semua',pc);
+  tabs($('cats'),db.cats,cat,'Semua',pc,id=>db.replies.filter(r=>inApp(r)&&(!id||r.cat===id)).length);tabs($('kCats'),db.cats,cat,'Semua',pc);
   const rs=visible(), nm=(l,id)=>(l.find(x=>x.id===id)||{}).name;
-  const none=()=>el('li',{},el('p',{className:'empty',textContent:'Tiada jawapan di sini. Tekan Tambah jawapan.'}));
-  $('list').replaceChildren(...rs.map(r=>{
-    const where=r.apps.map(a=>nm(db.apps,a)).filter(Boolean).join(', ')||'Semua app';
-    return el('li',{},el('button',{className:'cap reply',onclick:()=>openReply(r)},r.text,
-      el('small',{textContent:(nm(db.cats,r.cat)||'Tanpa kategori')+', '+where})));
-  }),...(rs.length?[]:[none()]));
-  $('kList').replaceChildren(...rs.map(r=>el('li',{},el('button',{className:'cap reply',textContent:r.text,onclick:()=>insert(r.text)}))),...(rs.length?[]:[none()]));
-  $('bSend').textContent=isAndroid?`Hantar ${db.replies.length} jawapan ke keyboard`:'Salin data untuk telefon';
+  const none=()=>el('p',{className:'empty',textContent:'Tiada jawapan di sini. Tekan Tambah.'});
+  const line=r=>{
+    const only=r.apps.map(a=>nm(db.apps,a)).filter(Boolean).join(', ');
+    return el('li',{},el('button',{className:'reply',onclick:()=>openReply(r)},r.text,...(only&&!app?[el('small',{textContent:'Hanya '+only})]:[])));
+  };
+  const known=id=>db.cats.some(c=>c.id===id);
+  const parts=[...db.cats.map(c=>[c.name,rs.filter(r=>r.cat===c.id)]),['Tanpa kategori',rs.filter(r=>!known(r.cat))]].filter(p=>p[1].length);
+  $('list').replaceChildren(...(rs.length?parts.map(([name,items])=>el('section',{},el('h3',{textContent:name}),el('ul',{},...items.map(line)))):[none()]));
+  $('kList').replaceChildren(...rs.map(r=>el('li',{},el('button',{className:'reply',textContent:r.text,onclick:()=>insert(r.text)}))),...(rs.length?[]:[none()]));
+  $('bSend').textContent=isAndroid?'Hantar ke keyboard':'Salin data untuk telefon';
 }
 function insert(t){
   const b=$('box'),s=b.selectionStart,pre=b.value.slice(0,s);
@@ -241,7 +268,7 @@ $('rDel').onclick=()=>{const b=JSON.stringify(db);db.replies=db.replies.filter(r
 
 function catLine(c){
   const i=el('input',{type:'text',value:c.name,maxLength:40,required:true});i.dataset.id=c.id;i.setAttribute('aria-label','Nama kategori');
-  const row=el('div',{className:'catline'},i,el('button',{type:'button',className:'cap',textContent:'Buang',onclick:()=>row.remove()}));
+  const row=el('div',{className:'catline'},i,el('button',{type:'button',className:'text',textContent:'Buang',onclick:()=>row.remove()}));
   return row;
 }
 $('bSet').onclick=()=>{
@@ -283,12 +310,13 @@ $('fYt').onsubmit=async e=>{e.preventDefault();
 function drawGroups(){
   $('yOnly').hidden=!groups.length;
   const gs=groups.filter(g=>!$('yQ').checked||g.question);
-  $('yOut').replaceChildren(...gs.slice(0,shown).map(g=>el('li',{className:'cap group'},
-    el('b',{textContent:g.people+' orang'}),el('div',{className:'quote',textContent:g.items[0].text}),
-    el('details',{},el('summary',{textContent:'Lihat komen'}),el('ul',{},...g.items.slice(0,15).map(c=>el('li',{},c.text+' ',
-      ...(c.video?[el('a',{href:`https://www.youtube.com/watch?v=${encodeURIComponent(c.video)}&lc=${encodeURIComponent(c.id)}`,target:'_blank',rel:'noopener',textContent:'Buka'})]:[]))))),
-    el('button',{type:'button',className:'cap',textContent:'Tulis jawapan',onclick:()=>{fromYt=true;$('dYt').close();openReply(null,g.items[0].text)}}))),
-    ...(gs.length>shown?[el('li',{},el('button',{type:'button',className:'cap',textContent:'Tunjuk lagi',onclick:()=>{shown+=20;drawGroups()}}))]:[]));
+  $('yOut').replaceChildren(...gs.slice(0,shown).map(g=>el('li',{className:'group'},
+    el('div',{className:'count'},String(g.people),el('small',{textContent:'orang'})),
+    el('div',{},el('p',{textContent:g.items[0].text}),el('div',{className:'acts'},
+      el('button',{type:'button',className:'text',textContent:'Tulis jawapan',onclick:()=>{fromYt=true;$('dYt').close();openReply(null,g.items[0].text)}}),
+      el('details',{},el('summary',{textContent:'Lihat komen'}),el('ul',{},...g.items.slice(0,15).map(c=>el('li',{},c.text+' ',
+        ...(c.video?[el('a',{href:`https://www.youtube.com/watch?v=${encodeURIComponent(c.video)}&lc=${encodeURIComponent(c.id)}`,target:'_blank',rel:'noopener',textContent:'Buka'})]:[])))))))),
+    ),...(gs.length>shown?[el('li',{},el('button',{type:'button',className:'btn',textContent:'Tunjuk lagi',onclick:()=>{shown+=20;drawGroups()}}))]:[]));
 }
 $('yQ').onchange=drawGroups;
 $('dReply').addEventListener('close',()=>{if(fromYt){fromYt=false;$('dYt').showModal()}});
@@ -313,7 +341,7 @@ window.refreshStatus=()=>{
   $('setupBtn').textContent=s?'Pilih keyboard':'Buka tetapan keyboard';
   $('setupBtn').onclick=()=>s?native.pickKeyboard():native.enableKeyboard();
 };
-if(native){$('send').hidden=true;$('kb').hidden=true;refreshStatus()}
+if(native){$('bSend').hidden=true;$('bAdd').classList.add('main');$('kb').hidden=true;refreshStatus()}
 else if(isAndroid&&location.hash!=='#pasang'&&!localStorage.getItem(KEY))$('install').hidden=false;
 draw();
 </script>
