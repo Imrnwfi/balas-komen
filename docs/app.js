@@ -76,6 +76,9 @@ async function readLogo(blob){
 }
 const logoOf=t=>t.icon?el('img',{className:'logo',src:t.icon,alt:''}):el('span',{className:'mono',textContent:[...t.name.trim()][0]||'?',ariaHidden:'true'});
 
+/* Perkataan panjang seperti CelcomDigi dikecilkan sedikit supaya tidak terpotong. */
+const nameOf=t=>{const n=Math.max(...t.name.split(/\s+/).map(w=>w.length)),e=el('span',{textContent:t.name});if(n>8)e.style.fontSize=Math.max(.72,8.3/n)+'em';return e};
+
 /* Paparan: semua petak, atau satu petak (#p-id) */
 const openId=()=>location.hash.startsWith('#p-')?decodeURIComponent(location.hash.slice(3)):'';
 function draw(){
@@ -83,7 +86,7 @@ function draw(){
   $('homeBar').hidden=!!t;$('try').hidden=!native||!!t;
   if(!t){
     v.replaceChildren(el('div',{className:'pads'},...db.tiles.map(t=>paint(el('button',{className:'pad',onclick:()=>location.hash='p-'+encodeURIComponent(t.id)},
-      logoOf(t),el('span',{textContent:t.name}),el('span',{className:'n',textContent:db.replies.filter(r=>r.tile===t.id).length})),t.color)),plusPad()));
+      logoOf(t),nameOf(t),el('span',{className:'n',textContent:db.replies.filter(r=>r.tile===t.id).length})),t.color)),plusPad()));
     return;
   }
   const rs=db.replies.filter(r=>r.tile===t.id);
@@ -302,9 +305,9 @@ window.refreshStatus=()=>{
 };
 route();
 if(native){$('send').hidden=true;$('bYt').hidden=true;refreshStatus()}
-else if(isAndroid){let first=true;try{first=localStorage.getItem('balas-komen-app')!=='1.4'}catch(e){}
+else if(isAndroid){let first=true;try{first=localStorage.getItem('balas-komen-app')!=='1.5'}catch(e){}
   if(first)$('install').hidden=false;
-  document.querySelector('#install a').addEventListener('click',()=>{try{localStorage.setItem('balas-komen-app','1.4')}catch(e){}})}
+  document.querySelector('#install a').addEventListener('click',()=>{try{localStorage.setItem('balas-komen-app','1.5')}catch(e){}})}
 
 /* Masukkan app dari channel sekali sahaja. Petak yang sudah ada tidak digandakan. */
 async function addChannel(){

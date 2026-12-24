@@ -19,19 +19,22 @@ button{cursor:pointer;border:0;background:none;padding:0;text-align:left;touch-a
 a{color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .wrap{max-width:760px;margin:auto;padding:0 12px}
-header{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:72px;padding:0 6px}
-h1{font-size:19px;font-weight:600}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;padding:0 6px}
+h1{font-size:clamp(16px,4.8vw,19px);font-weight:600;white-space:nowrap}
 h2{font-size:27px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
 .link{min-height:44px;color:var(--hot);font-weight:500}
-.links{display:flex;gap:22px}
-.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:8px}
-.pad{min-height:122px;border-radius:7px;padding:11px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;font-weight:500;line-height:1.14;position:relative;min-width:0}
+.links{display:flex;gap:clamp(14px,5vw,22px);white-space:nowrap}
+.links .link{font-size:clamp(15px,4.3vw,17px)}
+.pads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.pad{min-height:76px;border-radius:6px;padding:6px 5px 6px 6px;display:flex;flex-direction:column;justify-content:space-between;gap:5px;font-size:clamp(10.5px,3vw,12.5px);font-weight:500;line-height:1.1;letter-spacing:-.01em;position:relative;min-width:0}
 .pad:active,.ans:active{filter:brightness(1.18)}
-.pad .n{position:absolute;right:11px;top:10px;font-size:14px;font-weight:400}
+.pad .n{position:absolute;right:6px;top:5px;font-size:11.5px;font-weight:400}
 .logo{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none;display:block}
+.pad .logo{width:30px;height:30px;border-radius:7px}
 .mono{font-size:36px;line-height:42px;font-weight:500;letter-spacing:-.04em}
+.pad .mono{font-size:26px;line-height:30px}
 .new{border:1.5px solid var(--line);color:var(--hot)}
-.new svg{width:34px;height:34px}
+.new svg{width:24px;height:24px}
 .note{background:var(--box);border-radius:7px;padding:15px 16px;margin-bottom:8px;display:grid;gap:12px;justify-items:start}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border-radius:7px;background:var(--box);font-weight:600;text-decoration:none;text-align:center}
 .main{background:var(--hot);color:var(--dark)}
@@ -80,7 +83,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 .pick{display:flex;align-items:center;gap:10px;min-height:44px}
 .toast{position:fixed;left:12px;right:12px;bottom:88px;margin:auto;max-width:480px;background:var(--ink);color:var(--dark);border-radius:7px;padding:6px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:50px;z-index:2}
 .toast button{font-weight:700;min-height:44px}
-@media(min-width:600px){dialog{margin:auto;padding:28px;border:1.5px solid var(--line);border-radius:7px}.pads{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
+@media(min-width:600px){dialog{margin:auto;padding:28px;border:1.5px solid var(--line);border-radius:7px}.pads{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
 </style>
 </head>
 <body>
@@ -88,7 +91,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
   <header id="homeBar"><h1>Balas Komen</h1><div class="links"><button class="link" id="bYt">Baca YouTube</button><button class="link" id="bBackup">Sandaran</button></div></header>
   <div class="note" id="setup" hidden><p id="setupText"></p><button class="btn main" id="setupBtn"></button></div>
   <div class="note" id="install" hidden>
-    <p>Pasang keyboard versi 1.4 supaya logo ikut app dalam telefon. Kalau dah ada versi lama, pasang terus di atasnya.</p>
+    <p>Pasang keyboard versi 1.5: petak lebih kecil, dan logo ikut app dalam telefon. Kalau dah ada versi lama, pasang terus di atasnya.</p>
     <a class="btn main" href="balas-komen.apk" download>Muat turun keyboard</a>
   </div>
   <main id="view"></main>
@@ -106,7 +109,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 
 <dialog id="dTile" aria-labelledby="tTile"><form id="fTile">
   <h2 id="tTile"></h2>
-  <div class="pad" id="tShow" style="width:122px"></div>
+  <div class="pad" id="tShow" style="width:84px"></div>
   <label class="f">Nama<input type="text" id="tName" required maxlength="40" autocomplete="off"></label>
   <div class="f"><label for="tLink" style="font-weight:500">Ambil logo dari link app</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="tLink" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://"><button type="button" class="btn" style="white-space:nowrap;flex:none" id="tGet">Ambil</button></div><p class="hint" id="tMsg" role="status"></p></div>
   <label class="f">Atau pilih gambar logo<input type="file" id="tLogo" accept="image/*"></label>
@@ -150,9 +153,9 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 </form></dialog>
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">Undo</button></div>
 
-<script src="default.js?v=15"></script>
-<script src="youtube.js?v=15"></script>
-<script src="channel.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="default.js?v=16"></script>
+<script src="youtube.js?v=16"></script>
+<script src="channel.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

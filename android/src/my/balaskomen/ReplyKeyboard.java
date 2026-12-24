@@ -165,7 +165,7 @@ public class ReplyKeyboard extends InputMethodService {
     }
 
     private void drawTiles() {
-        int columns = landscape() ? 7 : 4;
+        int columns = landscape() ? 9 : 5;
         LinearLayout row = null;
         for (int i = 0; i < data.tiles.size(); i++) {
             if (i % columns == 0) {
@@ -180,25 +180,30 @@ public class ReplyKeyboard extends InputMethodService {
     }
 
     private LinearLayout.LayoutParams cell() {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(90), 1);
-        p.setMargins(dp(3), dp(3), dp(3), dp(3));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(67), 1);
+        p.setMargins(dp(2), dp(2), dp(3), dp(3));
         return p;
     }
 
     private View pad(final Replies.Tile t) {
         LinearLayout v = new LinearLayout(this);
         v.setOrientation(LinearLayout.VERTICAL);
-        v.setPadding(dp(8), dp(8), dp(6), dp(7));
+        v.setPadding(dp(6), dp(6), dp(3), dp(5));
         v.setBackground(coloured(t.color));
         v.setContentDescription(t.name);
-        v.addView(logo(t, 34));
+        v.addView(logo(t, 27));
         v.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
-        TextView name = text(t.name, 13);
+        TextView name = text(t.name, 11);
+        // Perkataan panjang seperti CelcomDigi dikecilkan sedikit supaya tidak terpotong.
+        int longest = 0;
+        for (String w : t.name.split("\\s+")) longest = Math.max(longest, w.length());
+        if (longest > 9) name.setTextSize(Math.max(8.5f, 99f / longest));
         name.setTextColor(Replies.textOn(t.color));
         name.setTypeface(MEDIUM);
         name.setMaxLines(2);
         name.setEllipsize(TextUtils.TruncateAt.END);
-        name.setLineSpacing(0, 0.92f);
+        name.setLineSpacing(0, 0.88f);
+        name.setIncludeFontPadding(false);
         v.addView(name);
         v.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View x) {
@@ -232,7 +237,7 @@ public class ReplyKeyboard extends InputMethodService {
             return v;
         }
         String n = t.name.trim();
-        TextView v = text(n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)), 27);
+        TextView v = text(n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)), 22);
         v.setIncludeFontPadding(false);
         v.setTextColor(Replies.textOn(t.color));
         v.setLayoutParams(new LinearLayout.LayoutParams(WRAP, dp(size)));
