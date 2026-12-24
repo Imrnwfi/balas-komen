@@ -1,9 +1,9 @@
 # Balas Komen
 
-Balas komen TikTok, YouTube, Instagram, Facebook dan Threads dengan jawapan siap, terus dari keyboard Android.
+Balas komen TikTok dan YouTube dengan jawapan siap, terus dari keyboard Android. Setiap petak ialah satu app, dengan nama, logo dan warna logonya.
 
 - **Web** (`docs/`): tambah, ubah dan susun jawapan, kemudian hantar ke keyboard.
-- **Keyboard Android** (`android/`): pilih app, pilih kategori, tekan jawapan. Teks masuk ke ruangan komen; anda sendiri yang tekan Hantar.
+- **Keyboard Android** (`android/`): pilih petak app, tekan jawapan. Teks masuk ke ruangan komen; anda sendiri yang tekan Hantar.
 
 ## Terbitkan web
 
@@ -25,7 +25,7 @@ Web boleh membaca sehingga 1,000 komen awam terbaru dan mengumpulkan yang serupa
 
 ## Privasi
 
-Keyboard tiada kebenaran internet, jadi ia tidak boleh menghantar apa yang ditaip ke mana-mana. Web menyimpan jawapan dan API key dalam browser anda sahaja. Jawapan peribadi tidak masuk ke repo ini; hanya contoh dalam `docs/default.js` yang awam.
+Keyboard tiada kebenaran internet, jadi ia tidak boleh menghantar apa yang ditaip ke mana-mana. Semasa menambah app di web, nama yang dicari dihantar ke carian App Store Apple untuk mendapatkan logo. Web menyimpan jawapan dan API key dalam browser anda sahaja. Jawapan peribadi tidak masuk ke repo ini; hanya contoh dalam `docs/default.js` yang awam.
 
 ## Bina semula APK
 

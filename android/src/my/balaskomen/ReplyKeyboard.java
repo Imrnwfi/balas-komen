@@ -1,17 +1,19 @@
 package my.balaskomen;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.inputmethodservice.InputMethodService;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
@@ -21,22 +23,27 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
-/** Keyboard: pilih app, pilih kategori, tekan jawapan, teks masuk ke ruangan komen. */
+/** Keyboard: pilih petak app, tekan jawapan, teks masuk ke ruangan komen. */
 public class ReplyKeyboard extends InputMethodService {
     private static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
+    private static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Map<String, Bitmap> icons = new HashMap<String, Bitmap>();
     private Replies data = new Replies();
-    private String app = "", cat = "", lastPkg = "", lastInserted = "";
-    private LinearLayout appRow, catRow, list;
-    private ScrollView listScroll;
+    /** Petak yang sedang dibuka, atau "" untuk semua petak. */
+    private String open = "";
+    private String lastInserted = "";
+    private LinearLayout body;
+    private ScrollView scroll;
 
     @Override
     public boolean onEvaluateFullscreenMode() { return false; }
@@ -45,27 +52,15 @@ public class ReplyKeyboard extends InputMethodService {
     public View onCreateInputView() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(color(R.color.tray));
-        root.setPadding(0, 0, 0, dp(6));
+        root.setBackgroundColor(color(R.color.bg));
+        root.setPadding(0, dp(5), 0, dp(6));
 
-        appRow = new LinearLayout(this);
-        HorizontalScrollView apps = strip(appRow);
-        apps.setBackgroundColor(color(R.color.cover));
-        apps.setPadding(0, dp(6), 0, 0);
-        root.addView(apps);
-        catRow = new LinearLayout(this);
-        HorizontalScrollView cats = strip(catRow);
-        cats.setBackgroundColor(color(R.color.paper));
-        root.addView(cats);
-
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        list.setBackgroundColor(color(R.color.paper));
-        listScroll = new ScrollView(this);
-        listScroll.setBackgroundColor(color(R.color.paper));
-        listScroll.addView(list);
-        boolean wide = getResources().getConfiguration().screenHeightDp < 480;
-        root.addView(listScroll, new LinearLayout.LayoutParams(MATCH, dp(wide ? 92 : 212)));
+        body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(5), 0, dp(5), 0);
+        scroll = new ScrollView(this);
+        scroll.addView(body);
+        root.addView(scroll, new LinearLayout.LayoutParams(MATCH, dp(landscape() ? 136 : 288)));
 
         LinearLayout keys = new LinearLayout(this);
         keys.setPadding(dp(5), dp(6), dp(5), 0);
@@ -114,16 +109,11 @@ public class ReplyKeyboard extends InputMethodService {
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
-        if (restarting && !data.apps.isEmpty()) return;
+        if (restarting && !data.tiles.isEmpty()) return;
         data = Store.load(this);
-        String pkg = info.packageName == null ? "" : info.packageName;
-        if (!pkg.equals(lastPkg)) {
-            lastPkg = pkg;
-            app = data.appFor(pkg);
-        }
+        icons.clear();
+        open = "";
         lastInserted = "";
-        if (!hasApp(app)) app = "";
-        if (!hasCat(cat)) cat = "";
         draw();
     }
 
@@ -133,97 +123,141 @@ public class ReplyKeyboard extends InputMethodService {
         handler.removeCallbacksAndMessages(null);
     }
 
-    private boolean hasApp(String id) {
-        for (Replies.App a : data.apps) if (a.id.equals(id)) return true;
-        return false;
-    }
-
-    private boolean hasCat(String id) {
-        for (Replies.Cat c : data.cats) if (c.id.equals(id)) return true;
-        return false;
-    }
+    private boolean landscape() { return getResources().getConfiguration().screenHeightDp < 480; }
 
     private void draw() {
-        appRow.removeAllViews();
-        addTab(appRow, "Semua app", "", true);
-        for (Replies.App a : data.apps) addTab(appRow, a.name, a.id, true);
-        catRow.removeAllViews();
-        addTab(catRow, "Semua", "", false);
-        for (Replies.Cat c : data.cats) addTab(catRow, c.name, c.id, false);
-
-        list.removeAllViews();
-        List<Replies.Reply> found = data.filter(app, cat);
-        for (final Replies.Reply r : found) {
-            TextView t = text(r.text, 15);
-            t.setMaxLines(3);
-            t.setEllipsize(TextUtils.TruncateAt.END);
-            t.setGravity(Gravity.CENTER_VERTICAL);
-            t.setMinHeight(dp(48));
-            t.setPadding(dp(16), dp(10), dp(16), dp(10));
-            t.setBackground(pressable(new ColorDrawable(color(R.color.paper)), new ColorDrawable(color(R.color.pressed))));
-            t.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                    insert(r.text);
-                }
-            });
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(MATCH, WRAP);
-            View rule = new View(this);
-            rule.setBackgroundColor(color(R.color.rule));
-            list.addView(rule, new LinearLayout.LayoutParams(MATCH, Math.max(1, dp(1))));
-            list.addView(t, p);
-        }
-        if (found.isEmpty()) {
-            TextView t = text("Tiada jawapan di sini. Tekan Urus untuk tambah.", 15);
-            t.setTextColor(color(R.color.muted));
-            t.setGravity(Gravity.CENTER);
-            t.setPadding(dp(16), dp(28), dp(16), dp(28));
-            list.addView(t, new LinearLayout.LayoutParams(MATCH, WRAP));
-        }
-        listScroll.scrollTo(0, 0);
+        body.removeAllViews();
+        Replies.Tile t = data.find(open);
+        if (t == null) drawTiles(); else drawReplies(t);
+        scroll.scrollTo(0, 0);
     }
 
-    private void addTab(LinearLayout row, String label, final String id, final boolean isApp) {
-        final boolean on = id.equals(isApp ? app : cat);
-        final TextView t = text(label, 14);
-        t.setSingleLine(true);
-        t.setGravity(Gravity.CENTER);
-        t.setMinHeight(dp(42));
-        t.setPadding(dp(14), 0, dp(14), 0);
-        t.setSelected(on);
-        if (on) t.setTypeface(Typeface.DEFAULT_BOLD);
-        if (isApp) {
-            GradientDrawable bg = new GradientDrawable();
-            float r = dp(5);
-            bg.setCornerRadii(new float[] {r, r, r, r, 0, 0, 0, 0});
-            bg.setColor(on ? color(R.color.paper) : 0);
-            t.setBackground(bg);
-            t.setTextColor(color(on ? R.color.ink : R.color.on_cover));
-        } else {
-            t.setTextColor(color(on ? R.color.ink : R.color.muted));
-            if (on) {
-                LayerDrawable line = new LayerDrawable(new Drawable[] {
-                        new ColorDrawable(color(R.color.ink)), new ColorDrawable(color(R.color.paper))});
-                line.setLayerInset(1, 0, 0, 0, dp(3));
-                t.setBackground(line);
-                t.setPadding(dp(14), 0, dp(14), 0);
+    private void drawTiles() {
+        int columns = landscape() ? 7 : 4;
+        LinearLayout row = null;
+        for (int i = 0; i < data.tiles.size(); i++) {
+            if (i % columns == 0) {
+                row = new LinearLayout(this);
+                body.addView(row);
             }
+            row.addView(pad(data.tiles.get(i)), cell());
         }
-        t.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                if (isApp) app = id; else cat = id;
+        // Isi baki baris supaya semua petak sama lebar.
+        for (int i = data.tiles.size(); row != null && i % columns != 0; i++) row.addView(new View(this), cell());
+        if (data.tiles.isEmpty()) message("Belum ada petak. Tekan Urus untuk tambah app.");
+    }
+
+    private LinearLayout.LayoutParams cell() {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(90), 1);
+        p.setMargins(dp(3), dp(3), dp(3), dp(3));
+        return p;
+    }
+
+    private View pad(final Replies.Tile t) {
+        LinearLayout v = new LinearLayout(this);
+        v.setOrientation(LinearLayout.VERTICAL);
+        v.setPadding(dp(8), dp(8), dp(6), dp(7));
+        v.setBackground(coloured(t.color));
+        v.setContentDescription(t.name);
+        v.addView(logo(t, 34));
+        v.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
+        TextView name = text(t.name, 13);
+        name.setTextColor(Replies.textOn(t.color));
+        name.setTypeface(MEDIUM);
+        name.setMaxLines(2);
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        name.setLineSpacing(0, 0.92f);
+        v.addView(name);
+        v.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View x) {
+                x.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                open = t.id;
                 draw();
             }
         });
-        row.addView(t);
-        if (on) row.post(new Runnable() {
-            @Override public void run() {
-                View parent = (View) t.getParent();
-                if (parent == null) return;
-                HorizontalScrollView s = (HorizontalScrollView) parent.getParent();
-                if (s != null) s.scrollTo(t.getLeft() - (s.getWidth() - t.getWidth()) / 2, 0);
+        return v;
+    }
+
+    private View logo(Replies.Tile t, int size) {
+        Bitmap b = icons.get(t.id);
+        int comma = t.icon.indexOf(',');
+        if (b == null && comma > 0) {
+            try {
+                byte[] raw = Base64.decode(t.icon.substring(comma + 1), Base64.DEFAULT);
+                b = BitmapFactory.decodeByteArray(raw, 0, raw.length);
+                if (b != null) icons.put(t.id, b);
+            } catch (IllegalArgumentException ignored) { }
+        }
+        if (b != null) {
+            ImageView v = new ImageView(this);
+            v.setImageBitmap(b);
+            v.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            GradientDrawable round = new GradientDrawable();
+            round.setCornerRadius(dp(8));
+            v.setBackground(round);
+            v.setClipToOutline(true);
+            v.setLayoutParams(new LinearLayout.LayoutParams(dp(size), dp(size)));
+            return v;
+        }
+        String n = t.name.trim();
+        TextView v = text(n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)), 27);
+        v.setIncludeFontPadding(false);
+        v.setTextColor(Replies.textOn(t.color));
+        v.setLayoutParams(new LinearLayout.LayoutParams(WRAP, dp(size)));
+        return v;
+    }
+
+    private void drawReplies(Replies.Tile t) {
+        int ink = Replies.textOn(t.color);
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(dp(8), 0, dp(8), 0);
+        head.setMinimumHeight(dp(52));
+        head.setContentDescription("Kembali ke semua petak");
+        TextView back = text("\u2039", 30);
+        back.setPadding(dp(4), 0, dp(14), dp(5));
+        head.addView(back);
+        if (!t.icon.isEmpty()) head.addView(logo(t, 30));
+        TextView name = text(t.name, 17);
+        name.setTypeface(MEDIUM);
+        name.setSingleLine(true);
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        name.setPadding(dp(12), 0, 0, 0);
+        head.addView(name);
+        head.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                open = "";
+                draw();
             }
         });
+        body.addView(head, new LinearLayout.LayoutParams(MATCH, WRAP));
+        for (final String reply : t.texts) {
+            TextView v = text(reply, 15);
+            v.setTextColor(ink);
+            v.setMaxLines(3);
+            v.setEllipsize(TextUtils.TruncateAt.END);
+            v.setGravity(Gravity.CENTER_VERTICAL);
+            v.setMinHeight(dp(50));
+            v.setPadding(dp(14), dp(10), dp(14), dp(10));
+            v.setBackground(coloured(t.color));
+            v.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View x) {
+                    x.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                    insert(reply);
+                }
+            });
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(MATCH, WRAP);
+            p.setMargins(dp(3), dp(3), dp(3), dp(3));
+            body.addView(v, p);
+        }
+        if (t.texts.isEmpty()) message("Belum ada jawapan di sini. Tekan Urus untuk tambah.");
+    }
+
+    private void message(String s) {
+        TextView t = text(s, 15);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(24), dp(40), dp(24), dp(40));
+        body.addView(t, new LinearLayout.LayoutParams(MATCH, WRAP));
     }
 
     private void insert(String reply) {
@@ -267,7 +301,7 @@ public class ReplyKeyboard extends InputMethodService {
         t.setGravity(Gravity.CENTER);
         t.setSingleLine(true);
         t.setContentDescription(description);
-        t.setBackground(keycap(color(R.color.key)));
+        t.setBackground(coloured(color(R.color.box)));
         if (click != null) t.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -280,14 +314,6 @@ public class ReplyKeyboard extends InputMethodService {
         return t;
     }
 
-    private HorizontalScrollView strip(LinearLayout row) {
-        row.setPadding(dp(6), 0, dp(6), 0);
-        HorizontalScrollView s = new HorizontalScrollView(this);
-        s.setHorizontalScrollBarEnabled(false);
-        s.addView(row);
-        return s;
-    }
-
     private TextView text(String s, int sp) {
         TextView t = new TextView(this);
         t.setText(s);
@@ -296,18 +322,20 @@ public class ReplyKeyboard extends InputMethodService {
         return t;
     }
 
-    private Drawable keycap(int fill) { return pressable(cap(fill), cap(color(R.color.pressed))); }
-
-    private static Drawable pressable(Drawable normal, Drawable pressed) {
+    /** Petak berwarna yang cerah sedikit apabila ditekan. */
+    private Drawable coloured(int c) {
+        int lit = Color.rgb(lift(Color.red(c)), lift(Color.green(c)), lift(Color.blue(c)));
         StateListDrawable s = new StateListDrawable();
-        s.addState(new int[] {android.R.attr.state_pressed}, pressed);
-        s.addState(new int[0], normal);
+        s.addState(new int[] {android.R.attr.state_pressed}, cap(lit));
+        s.addState(new int[0], cap(c));
         return s;
     }
 
+    private static int lift(int v) { return v + (255 - v) * 3 / 10; }
+
     private Drawable cap(int fill) {
         GradientDrawable d = new GradientDrawable();
-        d.setCornerRadius(dp(5));
+        d.setCornerRadius(dp(7));
         d.setColor(fill);
         return d;
     }

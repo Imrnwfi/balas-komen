@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="my.balaskomen" android:versionCode="2" android:versionName="1.1">
+    package="my.balaskomen" android:versionCode="3" android:versionName="1.2">
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
     <!-- Sengaja tiada kebenaran INTERNET: keyboard ini tidak boleh menghantar data keluar. -->
+    <!-- Untuk senarai app yang dipasang, supaya nama dan logonya boleh dijadikan petak. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
     <application android:label="Balas Komen" android:icon="@mipmap/ic_launcher"
         android:allowBackup="true" android:supportsRtl="false"
         android:theme="@style/AppTheme">

@@ -4,6 +4,11 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -11,20 +16,29 @@ import android.util.Base64;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
+import java.util.Map;
+import java.util.TreeMap;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /** Memaparkan laman pengurus yang sama seperti web, terus dari dalam app. */
 public class MainActivity extends Activity {
     private static final String PAGE = "file:///android_asset/index.html";
     private WebView web;
+    private ValueCallback<Uri[]> picking;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        web.setBackgroundColor(getResources().getColor(R.color.paper));
+        web.setBackgroundColor(getResources().getColor(R.color.bg));
         web.getSettings().setJavaScriptEnabled(true);
         web.addJavascriptInterface(new Bridge(), "BalasApp");
         web.setWebViewClient(new WebViewClient() {
@@ -35,6 +49,21 @@ public class MainActivity extends Activity {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                     } catch (RuntimeException ignored) { }
+                }
+                return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (picking != null) picking.onReceiveValue(null);
+                picking = cb;
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 1);
+                } catch (RuntimeException e) {
+                    picking = null;
+                    return false;
                 }
                 return true;
             }
@@ -57,6 +86,20 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int request, int result, Intent i) {
+        super.onActivityResult(request, result, i);
+        if (picking == null) return;
+        Uri u = result == RESULT_OK && i != null ? i.getData() : null;
+        picking.onReceiveValue(u == null ? null : new Uri[] {u});
+        picking = null;
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    }
+
+    @Override
     protected void onDestroy() {
         web.destroy();
         super.onDestroy();
@@ -76,11 +119,12 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Data tidak sah. Hantar semula dari web.", Toast.LENGTH_LONG).show();
             return;
         }
-        String sample = r.replies.isEmpty() ? "" : "\n\nJawapan pertama:\n" + r.replies.get(0).text;
+        StringBuilder sample = new StringBuilder("\n\nPetak: ");
+        for (int k = 0; k < r.tiles.size(); k++) sample.append(k == 0 ? "" : ", ").append(r.tiles.get(k).name);
         new AlertDialog.Builder(this)
                 .setTitle("Ganti jawapan dalam keyboard?")
-                .setMessage("Data baharu ada " + r.replies.size() + " jawapan. Semua "
-                        + Store.load(this).replies.size() + " jawapan sekarang akan diganti." + sample)
+                .setMessage("Data baharu ada " + r.count + " jawapan. Semua "
+                        + Store.load(this).count + " jawapan sekarang akan diganti." + sample)
                 .setNegativeButton("Batal", null)
                 .setPositiveButton("Ganti", new DialogInterface.OnClickListener() {
                     @Override
@@ -109,6 +153,41 @@ public class MainActivity extends Activity {
             }
             Store.save(MainActivity.this, json);
             return true;
+        }
+
+        /** App yang ada ikon di skrin utama: [{name, pkg}]. */
+        @JavascriptInterface
+        public String apps() {
+            PackageManager pm = getPackageManager();
+            Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+            TreeMap<String, String> found = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
+            for (ResolveInfo x : pm.queryIntentActivities(q, 0)) {
+                String pkg = x.activityInfo.packageName;
+                if (!pkg.equals(getPackageName())) found.put(x.loadLabel(pm).toString(), pkg);
+            }
+            JSONArray out = new JSONArray();
+            try {
+                for (Map.Entry<String, String> e : found.entrySet())
+                    out.put(new JSONObject().put("name", e.getKey()).put("pkg", e.getValue()));
+            } catch (JSONException e) {
+                return "[]";
+            }
+            return out.toString();
+        }
+
+        @JavascriptInterface
+        public String icon(String pkg) {
+            Bitmap b = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+            try {
+                Drawable d = getPackageManager().getApplicationIcon(pkg);
+                d.setBounds(0, 0, 96, 96);
+                d.draw(new Canvas(b));
+            } catch (PackageManager.NameNotFoundException e) {
+                return "";
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.PNG, 100, out);
+            return "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
         }
 
         /** 0 = belum dihidupkan, 1 = hidup tetapi belum dipilih, 2 = sedang digunakan. */

@@ -36,7 +36,7 @@ final class Store {
             String s = out.toString("UTF-8");
             return s.substring(s.indexOf('{'), s.lastIndexOf('}') + 1);
         } catch (IOException e) {
-            return "{\"apps\":[],\"cats\":[],\"replies\":[]}";
+            return "{\"tiles\":[],\"replies\":[]}";
         }
     }
 }
