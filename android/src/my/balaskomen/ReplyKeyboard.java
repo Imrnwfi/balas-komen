@@ -24,7 +24,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.view.inputmethod.InputMethodSubtype;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -195,7 +197,7 @@ public class ReplyKeyboard extends InputMethodService {
         // Perkataan panjang seperti CelcomDigi dikecilkan sedikit supaya tidak terpotong.
         int longest = 0;
         for (String w : t.name.split("\\s+")) longest = Math.max(longest, w.length());
-        if (longest > 9) name.setTextSize(Math.max(8.5f, 99f / longest));
+        if (longest > 8) name.setTextSize(Math.max(8.5f, 90f / longest));
         name.setTextColor(Replies.textOn(t.color));
         name.setTypeface(MEDIUM);
         name.setMaxLines(2);
@@ -341,9 +343,33 @@ public class ReplyKeyboard extends InputMethodService {
 
     private InputMethodManager imm() { return (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE); }
 
-    /** Kembali ke keyboard sebelum ini; jika tiada, ke keyboard seterusnya; jika tiada juga, tunjuk senarai. */
+    /** Id keyboard menaip yang patut dibuka, tanpa singgah ke taipan suara atau Autofill. "" jika tidak pasti. */
+    private String typingKeyboard() {
+        String only = "";
+        int found = 0;
+        for (InputMethodInfo m : imm().getEnabledInputMethodList()) {
+            if (m.getPackageName().equals(getPackageName())) continue;
+            boolean types = false;
+            for (InputMethodSubtype t : imm().getEnabledInputMethodSubtypeList(m, true))
+                if (!t.isAuxiliary() && "keyboard".equals(t.getMode())) types = true;
+            if (!types) continue;
+            if (m.getPackageName().equals("com.google.android.inputmethod.latin")) return m.getId();
+            only = m.getId();
+            found++;
+        }
+        return found == 1 ? only : "";
+    }
+
+    /** Terus ke keyboard menaip; jika tidak pasti yang mana, ke keyboard sebelum ini; akhir sekali tunjuk senarai. */
     @SuppressWarnings("deprecation")
     private void switchBack() {
+        String id = typingKeyboard();
+        if (!id.isEmpty()) {
+            try {
+                switchInputMethod(id);
+                return;
+            } catch (RuntimeException ignored) { }
+        }
         IBinder token = getWindow().getWindow().getAttributes().token;
         if (!imm().switchToLastInputMethod(token) && !imm().switchToNextInputMethod(token, false))
             imm().showInputMethodPicker();

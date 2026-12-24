@@ -19,7 +19,7 @@ Perlukan Android 6 atau lebih baharu.
 
 Untuk kembali ke keyboard biasa, tekan butang glob. Tekan lama untuk pilih keyboard lain.
 
-Untuk ke Balas Komen terus dari Gboard, hidupkan Preferences, Show language switch key dalam tetapan Gboard, kemudian tekan glob.
+Untuk ke Balas Komen terus dari Gboard, matikan Emoji key dalam Preferences Gboard supaya glob keluar, kemudian ketik glob.
 
 ## Cari komen kerap di YouTube
 
