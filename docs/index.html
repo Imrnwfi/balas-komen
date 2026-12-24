@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balas Komen</title>
+<meta name="description" content="Urus jawapan komen dan hantar ke keyboard Android.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B6B4B'/><path d='M7 8h18v12H15l-5 5v-5H7z' fill='%23fff'/></svg>">
+<style>
+:root{color-scheme:light;--tray:#DCE5E1;--page:#F3F7F5;--key:#fff;--edge:#B4C4BD;--ink:#15302A;--muted:#4C635B;--brand:#0B6B4B;--on:#fff;--warm:#FFE08A;--warm-ink:#3D2E00}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--tray:#17211E;--page:#0F1715;--key:#2A3833;--edge:#070C0A;--ink:#E8F1ED;--muted:#A3B7AF;--brand:#57CFA0;--on:#06281C;--warm:#6B5510;--warm-ink:#FFF3CF}}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:16px/1.45 Roboto,system-ui,sans-serif;background:var(--page);color:var(--ink);padding-bottom:96px;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1060px;margin:auto;padding:0 16px}
+header{display:flex;align-items:center;gap:8px;padding:18px 0 10px}
+h1{font-size:26px;letter-spacing:-.02em;line-height:1.1;flex:1}
+h2{font-size:19px;letter-spacing:-.01em}
+p{color:var(--muted)}
+.cap{background:var(--key);border-radius:8px;box-shadow:0 2px 0 var(--edge)}
+button.cap{min-height:46px;padding:8px 15px}
+button.cap:active{background:var(--warm);color:var(--warm-ink);transform:translateY(1px);box-shadow:0 1px 0 var(--edge)}
+.main{background:var(--brand)!important;color:var(--on)!important;font-weight:600}
+.setup{background:var(--warm);color:var(--warm-ink);border-radius:8px;padding:14px;margin:4px 0 12px;display:grid;gap:10px}
+.setup p{color:inherit}
+.setup button,.setup a{justify-self:start}
+.strip{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 12px}
+.strip::-webkit-scrollbar{display:none}
+.strip button{min-height:44px;padding:0 14px;white-space:nowrap;border-radius:22px;flex:none}
+.apps button[aria-pressed=true]{background:var(--brand);color:var(--on);font-weight:600}
+.cats button{color:var(--muted)}
+.cats button[aria-pressed=true]{color:var(--brand);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.bar{display:flex;gap:10px;margin:10px 0 14px}
+.bar .main{flex:1}
+ul{list-style:none;padding:0;display:grid;gap:9px}
+.reply{width:100%;text-align:left;padding:12px 14px!important;display:grid;gap:3px;white-space:pre-wrap}
+.reply small{color:var(--muted);font-size:13.5px}
+.reply:active small{color:inherit}
+.empty{padding:28px 8px;text-align:center}
+#try{margin-top:36px}
+.comment{padding:12px 0 10px;color:var(--ink)}
+.comment b{display:block;font-size:14px;color:var(--muted);font-weight:500}
+textarea,input[type=text],select{width:100%;background:var(--key);border:1.5px solid var(--edge);border-radius:8px;padding:11px 12px}
+textarea{resize:vertical;min-height:84px}
+.kb{background:var(--tray);border-radius:0 0 8px 8px;padding:6px 8px 10px;margin-top:10px}
+.kb .strip{margin:0 -8px;padding:0 6px}
+.kb ul{height:230px;overflow:auto;padding:4px 0;align-content:start;gap:7px}
+.kb .reply{font-size:15px;padding:9px 13px!important}
+.send{position:fixed;inset:auto 0 0;background:var(--tray);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.send button{display:block;width:100%;max-width:1028px;margin:auto}
+dialog{border:0;border-radius:14px;background:var(--page);color:var(--ink);width:min(520px,calc(100% - 24px));padding:18px;margin:auto;max-height:90dvh;overflow:auto}
+dialog::backdrop{background:#0009}
+dialog form{display:grid;gap:14px}
+dialog label.f,fieldset{display:grid;gap:6px;border:0;padding:0;font-weight:500;min-width:0}
+legend{margin-bottom:6px;font-weight:500}
+.hint{font-weight:400;font-size:14.5px}
+.picks{display:flex;flex-wrap:wrap;gap:4px 18px}
+.picks label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:400}
+input[type=checkbox]{width:21px;height:21px;accent-color:var(--brand)}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.row>.grow{flex:1}
+.catline{display:flex;gap:8px;margin-bottom:8px}
+.catline input{min-width:0;flex:1}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:var(--page);border-radius:8px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 32px);min-height:46px}
+.toast button{font-weight:700;padding:8px 10px;text-decoration:underline}
+@media(min-width:900px){.cols{display:grid;grid-template-columns:1fr 400px;gap:44px;align-items:start}#try{margin-top:0;position:sticky;top:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Balas Komen</h1>
+    <button class="cap" id="bBackup">Sandaran</button>
+  </header>
+  <div class="setup" id="setup" hidden><p id="setupText"></p><button class="cap" id="setupBtn"></button></div>
+  <div class="setup" id="install" hidden>
+    <p>Kalau keyboard belum ada di telefon ini, muat turun dan pasang. Kemudian buka app Balas Komen untuk hidupkan keyboard.</p>
+    <a class="cap" href="balas-komen.apk" download style="padding:12px 15px;color:var(--ink)">Muat turun keyboard</a>
+  </div>
+  <div class="cols">
+    <main>
+      <div class="strip apps" id="apps" aria-label="App"></div>
+      <div class="strip cats" id="cats" aria-label="Kategori"></div>
+      <div class="bar"><button class="cap main" id="bAdd">Tambah jawapan</button><button class="cap" id="bSet">App &amp; kategori</button></div>
+      <ul id="list"></ul>
+    </main>
+    <section id="try">
+      <h2>Cuba di sini</h2>
+      <div class="comment"><b>Contoh komen</b>Bang, macam mana nak mula? Saya tak pandai sangat.</div>
+      <textarea id="box" aria-label="Ruangan komen" placeholder="Balas komen..."></textarea>
+      <div class="kb" id="kb"><div class="strip apps" id="kApps" aria-label="App dalam keyboard"></div><div class="strip cats" id="kCats" aria-label="Kategori dalam keyboard"></div><ul id="kList"></ul></div>
+    </section>
+  </div>
+</div>
+<div class="send" id="send"><button class="cap main" id="bSend">Hantar ke keyboard</button></div>
+
+<dialog id="dReply" aria-labelledby="tReply"><form id="fReply">
+  <h2 id="tReply"></h2>
+  <label class="f">Jawapan<textarea id="rText" rows="5" required maxlength="5000"></textarea></label>
+  <label class="f">Kategori<select id="rCat"></select></label>
+  <fieldset><legend>Muncul di app</legend><div class="picks" id="rApps"></div><p class="hint">Biar kosong untuk semua app.</p></fieldset>
+  <div class="row"><button class="cap main grow">Simpan jawapan</button><button type="button" class="cap" data-close>Batal</button></div>
+  <div class="row" id="rMore"><button type="button" class="cap grow" id="rTop">Letak paling atas</button><button type="button" class="cap grow" id="rDel">Padam jawapan</button></div>
+</form></dialog>
+
+<dialog id="dSet" aria-labelledby="tSet"><form id="fSet">
+  <h2 id="tSet">App &amp; kategori</h2>
+  <fieldset><legend>App dalam keyboard</legend><div class="picks" id="sApps"></div></fieldset>
+  <fieldset><legend>Kategori</legend><div id="sCats"></div><button type="button" class="cap" id="sAdd">Tambah kategori</button><p class="hint">Jawapan dalam kategori yang dibuang masih ada di bawah Semua.</p></fieldset>
+  <div class="row"><button class="cap main grow">Simpan pilihan</button><button type="button" class="cap" data-close>Batal</button></div>
+</form></dialog>
+
+<dialog id="dData" aria-labelledby="tData"><form id="fData">
+  <h2 id="tData">Sandaran</h2>
+  <p>Salin teks ini dan simpan di tempat selamat. Untuk pindah ke telefon atau app, tampal teks yang sama di sana dan tekan Guna data ini.</p>
+  <textarea id="dText" rows="7" spellcheck="false" aria-label="Data sandaran"></textarea>
+  <p id="dErr" role="alert" hidden style="color:var(--ink);font-weight:600">Teks ini bukan data Balas Komen yang lengkap. Salin semula semuanya, dari { hingga }.</p>
+  <div class="row"><button type="button" class="cap main grow" id="dCopy">Salin data</button><button class="cap grow">Guna data ini</button><button type="button" class="cap" data-close>Tutup</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">Undo</button></div>
+
+<script src="default.js"></script>
+<script>
+const $=id=>document.getElementById(id), native=window.BalasApp, KEY='balas-komen';
+const EXTRA=[
+  {id:'x',name:'X',pkgs:['com.twitter.android']},
+  {id:'whatsapp',name:'WhatsApp',pkgs:['com.whatsapp','com.whatsapp.w4b']},
+  {id:'telegram',name:'Telegram',pkgs:['org.telegram.messenger']},
+  {id:'lemon8',name:'Lemon8',pkgs:['com.bd.nproject']}];
+const KNOWN=[...DEFAULT_DATA.apps,...EXTRA];
+const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+
+function clean(o){
+  const str=v=>{if(typeof v!=='string')throw Error('data');return v};
+  const strs=v=>(Array.isArray(v)?v:[]).map(str);
+  if(!o||![o.apps,o.cats,o.replies].every(Array.isArray))throw Error('data');
+  return {v:1,apps:o.apps.map(a=>({id:str(a.id),name:str(a.name),pkgs:strs(a.pkgs)})),
+    cats:o.cats.map(c=>({id:str(c.id),name:str(c.name)})),
+    replies:o.replies.map(r=>({id:r.id?String(r.id):uid(),text:str(r.text),cat:r.cat?String(r.cat):'',apps:strs(r.apps)}))};
+}
+function load(){
+  try{const s=native?native.load():localStorage.getItem(KEY);if(s)return clean(JSON.parse(s))}catch(e){}
+  return clean(DEFAULT_DATA);
+}
+let db=load(), app='', cat='', editing=null, undoState=null, timer;
+
+function save(msg,before){
+  const s=JSON.stringify(db);let ok=true;
+  try{native?ok=native.save(s):localStorage.setItem(KEY,s)}catch(e){ok=false}
+  if(!db.apps.some(a=>a.id===app))app='';
+  if(!db.cats.some(c=>c.id===cat))cat='';
+  draw();
+  toast(ok?msg:'Tidak dapat disimpan di peranti ini. Buat Sandaran sekarang.',ok&&before);
+}
+function toast(m,before){
+  $('toastText').textContent=m;undoState=before||null;$('toastUndo').hidden=!before;$('toast').hidden=false;
+  clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,before?7000:3500);
+}
+$('toastUndo').onclick=()=>{db=JSON.parse(undoState);save('Dikembalikan')};
+
+const visible=()=>db.replies.filter(r=>(!app||!r.apps.length||r.apps.includes(app))&&(!cat||r.cat===cat));
+function tabs(box,items,cur,all,pick){
+  const x=box.scrollLeft;
+  box.replaceChildren(...[{id:'',name:all},...items].map(i=>{
+    const b=el('button',{type:'button',textContent:i.name,onclick:()=>{pick(i.id);draw()}});
+    b.setAttribute('aria-pressed',i.id===cur);return b}));
+  box.scrollLeft=x;
+}
+function draw(){
+  const pa=v=>app=v, pc=v=>cat=v;
+  tabs($('apps'),db.apps,app,'Semua app',pa);tabs($('kApps'),db.apps,app,'Semua app',pa);
+  tabs($('cats'),db.cats,cat,'Semua',pc);tabs($('kCats'),db.cats,cat,'Semua',pc);
+  const rs=visible(), nm=(l,id)=>(l.find(x=>x.id===id)||{}).name;
+  const none=()=>el('li',{},el('p',{className:'empty',textContent:'Tiada jawapan di sini. Tekan Tambah jawapan.'}));
+  $('list').replaceChildren(...rs.map(r=>{
+    const where=r.apps.map(a=>nm(db.apps,a)).filter(Boolean).join(', ')||'Semua app';
+    return el('li',{},el('button',{className:'cap reply',onclick:()=>openReply(r)},r.text,
+      el('small',{textContent:(nm(db.cats,r.cat)||'Tanpa kategori')+', '+where})));
+  }),...(rs.length?[]:[none()]));
+  $('kList').replaceChildren(...rs.map(r=>el('li',{},el('button',{className:'cap reply',textContent:r.text,onclick:()=>insert(r.text)}))),...(rs.length?[]:[none()]));
+  $('bSend').textContent=isAndroid?`Hantar ${db.replies.length} jawapan ke keyboard`:'Salin data untuk telefon';
+}
+function insert(t){
+  const b=$('box'),s=b.selectionStart,pre=b.value.slice(0,s);
+  b.setRangeText((pre&&!/\s$/.test(pre)?' ':'')+t,s,b.selectionEnd,'end');
+}
+
+const checks=(box,items,on)=>box.replaceChildren(...items.map(a=>el('label',{},el('input',{type:'checkbox',value:a.id,checked:on(a)}),a.name)));
+const checked=box=>[...box.querySelectorAll('input:checked')].map(i=>i.value);
+function openReply(r){
+  editing=r;$('tReply').textContent=r?'Ubah jawapan':'Tambah jawapan';
+  $('rText').value=r?r.text:'';
+  $('rCat').replaceChildren(...db.cats.map(c=>new Option(c.name,c.id)),new Option('Tanpa kategori',''));
+  const c=r?r.cat:cat||(db.cats[0]||{}).id||'';
+  $('rCat').value=db.cats.some(x=>x.id===c)?c:'';
+  checks($('rApps'),db.apps,a=>r?r.apps.includes(a.id):a.id===app);
+  $('rMore').hidden=!r;$('dReply').showModal();
+}
+$('bAdd').onclick=()=>openReply(null);
+$('fReply').onsubmit=e=>{e.preventDefault();
+  const text=$('rText').value.trim();if(!text)return $('rText').focus();
+  const v={text,cat:$('rCat').value,apps:checked($('rApps'))};
+  editing?Object.assign(editing,v):db.replies.unshift({id:uid(),...v});
+  $('dReply').close();save('Jawapan disimpan')};
+$('rTop').onclick=()=>{db.replies=[editing,...db.replies.filter(r=>r!==editing)];$('dReply').close();save('Jawapan diletak paling atas')};
+$('rDel').onclick=()=>{const b=JSON.stringify(db);db.replies=db.replies.filter(r=>r!==editing);$('dReply').close();save('Jawapan dipadam',b)};
+
+function catLine(c){
+  const i=el('input',{type:'text',value:c.name,maxLength:40,required:true});i.dataset.id=c.id;i.setAttribute('aria-label','Nama kategori');
+  const row=el('div',{className:'catline'},i,el('button',{type:'button',className:'cap',textContent:'Buang',onclick:()=>row.remove()}));
+  return row;
+}
+$('bSet').onclick=()=>{
+  checks($('sApps'),[...KNOWN,...db.apps.filter(a=>!KNOWN.some(k=>k.id===a.id))],a=>db.apps.some(x=>x.id===a.id));
+  $('sCats').replaceChildren(...db.cats.map(catLine));$('dSet').showModal()};
+$('sAdd').onclick=()=>{const r=catLine({id:uid(),name:''});$('sCats').append(r);r.firstChild.focus()};
+$('fSet').onsubmit=e=>{e.preventDefault();const before=JSON.stringify(db),on=checked($('sApps'));
+  db.apps=[...KNOWN,...db.apps.filter(a=>!KNOWN.some(k=>k.id===a.id))].filter(a=>on.includes(a.id));
+  db.cats=[...$('sCats').querySelectorAll('input')].map(i=>({id:i.dataset.id,name:i.value.trim()})).filter(c=>c.name);
+  $('dSet').close();save('Pilihan disimpan',before)};
+
+$('bBackup').onclick=()=>{$('dText').value=JSON.stringify(db);$('dErr').hidden=true;$('dData').showModal()};
+$('dCopy').onclick=async()=>{const t=$('dText');let ok;
+  try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.focus();t.select();ok=document.execCommand('copy')}
+  $('dCopy').textContent=ok?'Data disalin':'Tekan lama pada teks untuk salin';setTimeout(()=>$('dCopy').textContent='Salin data',2500)};
+$('fData').onsubmit=e=>{e.preventDefault();const before=JSON.stringify(db);
+  try{db=clean(JSON.parse($('dText').value))}catch(x){$('dErr').hidden=false;return}
+  $('dData').close();save(db.replies.length+' jawapan dimuatkan',before)};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+const isAndroid=/Android/i.test(navigator.userAgent);
+function sendUrl(){
+  const bytes=new TextEncoder().encode(JSON.stringify(db));let s='';
+  bytes.forEach(b=>s+=String.fromCharCode(b));
+  const d=btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const back=encodeURIComponent(location.href.split('#')[0]+'#pasang');
+  return `intent://import?d=${d}#Intent;scheme=balaskomen;package=my.balaskomen;S.browser_fallback_url=${back};end`;
+}
+$('bSend').onclick=()=>{if(isAndroid)location.href=sendUrl();else $('bBackup').click()};
+const hash=()=>{$('install').hidden=location.hash!=='#pasang'};
+addEventListener('hashchange',hash);hash();
+
+window.refreshStatus=()=>{
+  if(!native)return;const s=native.status();
+  $('setup').hidden=s===2;
+  $('setupText').textContent=s?'Keyboard sudah dihidupkan. Sekarang pilih Balas Komen sebagai keyboard.':'Hidupkan Balas Komen dalam senarai keyboard telefon, kemudian kembali ke sini.';
+  $('setupBtn').textContent=s?'Pilih keyboard':'Buka tetapan keyboard';
+  $('setupBtn').onclick=()=>s?native.pickKeyboard():native.enableKeyboard();
+};
+if(native){$('send').hidden=true;$('kb').hidden=true;refreshStatus()}
+else if(isAndroid&&location.hash!=='#pasang'&&!localStorage.getItem(KEY))$('install').hidden=false;
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Balas Komen
+
+Balas komen TikTok, YouTube, Instagram, Facebook dan Threads dengan jawapan siap, terus dari keyboard Android.
+
+- **Web** (`docs/`): tambah, ubah dan susun jawapan, kemudian hantar ke keyboard.
+- **Keyboard Android** (`android/`): pilih app, pilih kategori, tekan jawapan. Teks masuk ke ruangan komen; anda sendiri yang tekan Hantar.
+
+## Terbitkan web
+
+Di GitHub: Settings, Pages, pilih branch `main` dan folder `/docs`, kemudian Save.
+
+## Pasang keyboard
+
+Perlukan Android 6 atau lebih baharu.
+
+1. Muat turun [`balas-komen.apk`](docs/balas-komen.apk) di telefon dan pasang.
+2. Buka app Balas Komen, tekan **Buka tetapan keyboard** dan hidupkan Balas Komen.
+3. Kembali ke app dan tekan **Pilih keyboard**.
+
+Untuk kembali ke keyboard biasa, tekan **ABC**.
+
+## Privasi
+
+Keyboard tiada kebenaran internet, jadi ia tidak boleh menghantar apa yang ditaip ke mana-mana. Web menyimpan jawapan dalam browser anda sahaja. Jawapan peribadi tidak masuk ke repo ini; hanya contoh dalam `docs/default.js` yang awam.
+
+## Bina semula APK
+
+Lihat arahan di bahagian atas `android/build.sh`. Untuk setiap versi baharu, naikkan `versionCode` dalam `AndroidManifest.xml` dan guna kunci tandatangan yang sama. Jangan muat naik fail `.jks` ke GitHub.

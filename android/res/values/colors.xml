@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tray">#DCE5E1</color><color name="key">#FFFFFF</color><color name="edge">#B4C4BD</color>
+    <color name="ink">#15302A</color><color name="muted">#4C635B</color>
+    <color name="brand">#0B6B4B</color><color name="on_brand">#FFFFFF</color><color name="pressed">#FFE08A</color>
+    <color name="icon_bg">#0B6B4B</color>
+</resources>
