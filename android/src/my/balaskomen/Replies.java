@@ -13,6 +13,9 @@ final class Replies {
 
     static final class Tile {
         String id, name, icon;
+        /** Nama pakej app yang dipasang, atau "" jika logo datang dari web. */
+        String pkg = "";
+        boolean ownColor;
         int color;
         final List<String> texts = new ArrayList<String>();
     }
@@ -29,7 +32,9 @@ final class Replies {
         JSONArray a = o.getJSONArray(old ? "cats" : "tiles");
         for (int i = 0; i < a.length(); i++) {
             JSONObject x = a.getJSONObject(i);
-            r.add(x.getString("id"), x.getString("name"), x.optString("color", ""), x.optString("icon", ""));
+            Tile t = r.add(x.getString("id"), x.getString("name"), x.optString("color", ""), x.optString("icon", ""));
+            t.pkg = x.optBoolean("lock") ? "" : x.optString("pkg", "");
+            t.ownColor = x.optBoolean("own");
         }
         a = o.getJSONArray("replies");
         for (int i = 0; i < a.length(); i++) {
@@ -64,6 +69,28 @@ final class Replies {
     static int textOn(int c) {
         double l = 0.2126 * lin(c >> 16 & 255) + 0.7152 * lin(c >> 8 & 255) + 0.0722 * lin(c & 255);
         return l > 0.24 ? 0xFF241009 : 0xFFFFFFFF;
+    }
+
+    /** Warna utama logo. Sama seperti readLogo dalam app.js: putih dan hitam hanya menang jika tiada warna lain. */
+    static int mainColor(int[] argb, int fallback) {
+        double[][] bins = new double[512][4];
+        for (int p : argb) {
+            if ((p >>> 24) < 160) continue;
+            int r = p >> 16 & 255, g = p >> 8 & 255, b = p & 255;
+            int hi = Math.max(r, Math.max(g, b)), lo = Math.min(r, Math.min(g, b));
+            double sat = hi == 0 ? 0 : (hi - lo) / (double) hi;
+            double w = sat < 0.18 || hi < 45 ? 0.04 : 0.4 + sat;
+            double[] a = bins[(r >> 5) << 6 | (g >> 5) << 3 | b >> 5];
+            a[0] += w;
+            a[1] += r * w;
+            a[2] += g * w;
+            a[3] += b * w;
+        }
+        double[] top = bins[0];
+        for (double[] a : bins) if (a[0] > top[0]) top = a;
+        if (top[0] == 0) return fallback;
+        return 0xFF000000 | (int) Math.round(top[1] / top[0]) << 16
+                | (int) Math.round(top[2] / top[0]) << 8 | (int) Math.round(top[3] / top[0]);
     }
 
     private static double lin(int v) {

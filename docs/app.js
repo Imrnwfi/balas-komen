@@ -4,6 +4,22 @@ const PLAIN=['#FF9466','#F2C6A8','#8C4A33','#59301F'];
 const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 
+/* Asal logo, supaya ia boleh dikemas kini sendiri: store + art (App Store) atau pkg (app dalam telefon).
+   own = warna dipilih sendiri. lock = logo dipilih sendiri, jangan sentuh. */
+function origin(t){
+  const o={};
+  if(Number.isSafeInteger(t.store)&&t.store>0)o.store=t.store;
+  if(/^[a-z0-9]{1,12}$/.test(t.art||''))o.art=t.art;
+  if(/^[A-Za-z][\w.]{2,150}$/.test(t.pkg||''))o.pkg=t.pkg;
+  if(t.own===true)o.own=true;
+  if(t.lock===true)o.lock=true;
+  return o;
+}
+const same=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');
+/* Tanda ringkas bagi alamat logo. Apple menukar alamat setiap kali logo bertukar. */
+const artOf=u=>{let h=5381;for(const c of new URL(u).pathname)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+const fromStore=a=>({store:a.trackId,art:artOf(a.artworkUrl100)});
+
 /* Data. Versi 1 (app media sosial + kategori) ditukar: setiap kategori jadi petak. */
 function clean(o){
   const str=v=>{if(typeof v!=='string')throw Error('data');return v};
@@ -11,7 +27,7 @@ function clean(o){
     o={tiles:o.cats.map((c,i)=>({id:c.id,name:c.name,color:PLAIN[i%4]})),replies:o.replies.map(r=>({...r,tile:r.cat}))};
   if(!o||!Array.isArray(o.tiles)||!Array.isArray(o.replies))throw Error('data');
   const tiles=o.tiles.map((t,i)=>({id:str(t.id),name:str(t.name),color:/^#[0-9a-f]{6}$/i.test(t.color)?t.color:PLAIN[i%4],
-    icon:/^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(t.icon||'')?t.icon:''}));
+    icon:/^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(t.icon||'')?t.icon:'',...origin(t)}));
   const replies=o.replies.map(r=>({id:r.id?String(r.id):uid(),text:str(r.text),tile:String(r.tile||'')}));
   const lost=replies.filter(r=>!tiles.some(t=>t.id===r.tile));
   if(lost.length){if(!tiles.some(t=>t.id==='lain'))tiles.push({id:'lain',name:'Lain-lain',color:PLAIN[3],icon:''});lost.forEach(r=>r.tile='lain')}
@@ -94,12 +110,12 @@ function openApps(){
   }else $('aMsg').textContent='Taip nama app, atau tampal link dari Google Play, App Store atau laman app itu.';
 }
 const seen='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);e.target.src=native.icon(e.target.dataset.pkg)}}),{rootMargin:'200px'}):null;
-function rowFor(name,img,getBlob){
+function rowFor(name,img,getBlob,src={}){
   const has=()=>db.tiles.some(t=>t.name.toLowerCase()===name.toLowerCase());
   const mark=el('small',{textContent:has()?'Ditambah':'Tambah'});
   return el('li',{},el('button',{type:'button',onclick:async()=>{
     if(has()||mark.textContent==='...')return;mark.textContent='...';
-    try{const l=await readLogo(await getBlob());const at=db.tiles.findIndex(t=>!t.icon);db.tiles.splice(at<0?db.tiles.length:at,0,{id:uid(),name:name.slice(0,40),...l});mark.textContent='Ditambah';save(name+' ditambah')}
+    try{const l=await readLogo(await getBlob());const at=db.tiles.findIndex(t=>!t.icon);db.tiles.splice(at<0?db.tiles.length:at,0,{id:uid(),name:name.slice(0,40),...l,...src});mark.textContent='Ditambah';save(name+' ditambah')}
     catch(e){mark.textContent='Tambah';$('aMsg').textContent='Logo tidak dapat dibaca. Cuba lagi, atau buat petak sendiri.'}
   }},img,el('span',{textContent:name}),mark));
 }
@@ -107,7 +123,7 @@ function showInstalled(){
   const q=$('aFind').value.trim().toLowerCase();
   $('aOut').replaceChildren(...installed.filter(a=>a.name.toLowerCase().includes(q)).map(a=>{
     const img=el('img',{className:'logo',alt:''});img.dataset.pkg=a.pkg;seen?seen.observe(img):img.src=native.icon(a.pkg);
-    return rowFor(a.name,img,async()=>toBlob(native.icon(a.pkg)));
+    return rowFor(a.name,img,async()=>toBlob(native.icon(a.pkg)),{pkg:a.pkg});
   }));
 }
 function toBlob(u){const [h,b]=u.split(','),s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:h.slice(5,h.indexOf(';'))})}
@@ -122,7 +138,7 @@ async function searchStore(word){
     const j=await r.json();if(me!==seq)return;
     const list=j.results.filter(a=>/^https:\/\/[\w.-]+\.mzstatic\.com\//.test(a.artworkUrl100||''));
     $('aMsg').textContent=list.length?'Tekan app untuk tambah.':'App tidak dijumpai. Semak ejaan, atau buat petak sendiri.';
-    $('aOut').replaceChildren(...list.map(a=>rowFor(shortName(a.trackName),el('img',{className:'logo',alt:'',src:a.artworkUrl100}),async()=>(await fetch(a.artworkUrl100,{cache:'reload'})).blob())));
+    $('aOut').replaceChildren(...list.map(a=>rowFor(shortName(a.trackName),el('img',{className:'logo',alt:'',src:a.artworkUrl100}),async()=>(await fetch(a.artworkUrl100,{cache:'reload'})).blob(),fromStore(a))));
   }catch(e){if(me===seq)$('aMsg').textContent='Carian tidak dapat dibuat. Semak internet, atau buat petak sendiri.'}
 }
 const find=()=>{const u=linkIn($('aFind').value.trim());if(u)addByLink(u);else if(!native)searchStore();else if(installed){$('aMsg').textContent='App dalam telefon ini.';showInstalled()}};
@@ -149,7 +165,7 @@ async function fromLink(u){
     const land=(u.pathname.match(/^\/([a-z]{2})\//)||[])[1]||'my';
     const j=await(await fetch(`https://itunes.apple.com/lookup?id=${apple[1]}&country=${land}`)).json(),a=j.results&&j.results[0];
     if(!a||!a.artworkUrl100)throw Error('tiada');
-    return {name:shortName(a.trackName),blob:await getBlob(a.artworkUrl100)};
+    return {name:shortName(a.trackName),blob:await getBlob(a.artworkUrl100),src:fromStore(a)};
   }
   const api='https://api.microlink.io/?'+new URLSearchParams({url:u.href});
   const j=await(await fetch(api)).json(),d=j.data;
@@ -164,7 +180,7 @@ async function fromLink(u){
     catch(x){throw Object.assign(Error('gambar'),{guess:name})}
   }
 }
-function fromPhone(u){const a=(installed||[]).find(a=>a.pkg===playId(u));return a?{name:a.name,blob:toBlob(native.icon(a.pkg))}:null}
+function fromPhone(u){const a=(installed||[]).find(a=>a.pkg===playId(u));return a?{name:a.name,blob:toBlob(native.icon(a.pkg)),src:{pkg:a.pkg}}:null}
 const ONLY_WEB='App dari link ini tiada dalam telefon. Tampal link ini di web, kerana app keyboard tiada internet.';
 async function addByLink(u){
   const me=++seq,say=t=>$('aMsg').textContent=t;$('aOut').replaceChildren();
@@ -176,19 +192,19 @@ async function addByLink(u){
     else say('Logo tidak dapat diambil dari link itu. Simpan gambar logo, kemudian tekan Buat petak sendiri.')}
 }
 async function showLinked(a){
-  const l=await readLogo(a.blob);$('aOut').replaceChildren(rowFor(a.name||'App',el('img',{className:'logo',alt:'',src:l.icon}),async()=>a.blob));
+  const l=await readLogo(a.blob);$('aOut').replaceChildren(rowFor(a.name||'App',el('img',{className:'logo',alt:'',src:l.icon}),async()=>a.blob,a.src));
 }
 
 /* Ubah petak */
-let tile=null,icon='';
+let tile=null,icon='',src={},autoColor='';
 function showTile(){$('tShow').replaceChildren(logoOf({icon,name:$('tName').value}),el('span',{textContent:$('tName').value||'Nama'}));paint($('tShow'),$('tColor').value)}
 function openTile(t,name=''){
-  tile=t;icon=t?t.icon:'';$('tTile').textContent=t?'Ubah petak':'Petak baharu';
+  tile=t;icon=t?t.icon:'';src=t?origin(t):{};autoColor='';$('tTile').textContent=t?'Ubah petak':'Petak baharu';
   $('tName').value=t?t.name:name;$('tColor').value=t?t.color:PLAIN[db.tiles.length%4];$('tLogo').value='';$('tLink').value='';$('tMsg').textContent='Warna petak ikut warna logo.';$('tMore').hidden=!t;showTile();$('dTile').showModal();
 }
 $('tName').oninput=$('tColor').oninput=showTile;
 $('tLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const l=await readLogo(f);icon=l.icon;$('tColor').value=l.color;showTile()}catch(x){toast('Gambar ini tidak dapat dibaca. Guna PNG atau JPG.')}};
+  try{const l=await readLogo(f);icon=l.icon;src={lock:true};autoColor=$('tColor').value=l.color;showTile()}catch(x){toast('Gambar ini tidak dapat dibaca. Guna PNG atau JPG.')}};
 $('tGet').onclick=async()=>{
   const u=linkIn($('tLink').value.trim()),say=t=>$('tMsg').textContent=t,mine=tile;
   if(!u)return say('Tampal link penuh, bermula dengan https://');
@@ -197,12 +213,15 @@ $('tGet').onclick=async()=>{
     if(native&&!installed)installed=JSON.parse(native.apps());
     const a=native?fromPhone(u):await fromLink(u);
     if(!a)say(ONLY_WEB);
-    else{const l=await readLogo(a.blob);if(tile===mine&&$('dTile').open){icon=l.icon;$('tColor').value=l.color;if(!$('tName').value.trim())$('tName').value=(a.name||'').slice(0,40);showTile();say('Logo dan warna diambil. Tekan Simpan petak.')}}
+    else{const l=await readLogo(a.blob);if(tile===mine&&$('dTile').open){icon=l.icon;src=a.src||{lock:true};autoColor=$('tColor').value=l.color;if(!$('tName').value.trim())$('tName').value=(a.name||'').slice(0,40);showTile();say('Logo dan warna diambil. Tekan Simpan petak.')}}
   }catch(e){say('Logo tidak dapat diambil dari link itu. Cuba cari nama app di Tambah app, atau pilih gambar logo di bawah.')}
   $('tGet').disabled=false};
 $('tLink').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('tGet').click()}};
 $('fTile').onsubmit=e=>{e.preventDefault();const name=$('tName').value.trim();if(!name)return $('tName').focus();
-  const v={name,icon,color:$('tColor').value};tile?Object.assign(tile,v):db.tiles.push({id:uid(),...v});$('dTile').close();save('Petak disimpan')};
+  const v={name,icon,color:$('tColor').value};
+  if(v.color!==(autoColor||(tile&&tile.color)))src.own=true;else if(autoColor)delete src.own;
+  if(tile)for(const k of ['store','art','pkg','own','lock'])delete tile[k];
+  Object.assign(v,src);tile?Object.assign(tile,v):db.tiles.push({id:uid(),...v});$('dTile').close();save('Petak disimpan')};
 $('tFirst').onclick=()=>{db.tiles=[tile,...db.tiles.filter(t=>t!==tile)];$('dTile').close();save('Petak diletak paling depan')};
 $('tDel').onclick=()=>{const b=JSON.stringify(db),n=db.replies.filter(r=>r.tile===tile.id).length;
   db.replies=db.replies.filter(r=>r.tile!==tile.id);db.tiles=db.tiles.filter(t=>t!==tile);$('dTile').close();location.hash='';save(n?`Petak dan ${n} jawapan dipadam`:'Petak dipadam',b)};
@@ -283,15 +302,14 @@ window.refreshStatus=()=>{
 };
 route();
 if(native){$('send').hidden=true;$('bYt').hidden=true;refreshStatus()}
-else if(isAndroid){let first=true;try{first=localStorage.getItem('balas-komen-app')!=='1.2'}catch(e){}
+else if(isAndroid){let first=true;try{first=localStorage.getItem('balas-komen-app')!=='1.4'}catch(e){}
   if(first)$('install').hidden=false;
-  document.querySelector('#install a').addEventListener('click',()=>{try{localStorage.setItem('balas-komen-app','1.2')}catch(e){}})}
+  document.querySelector('#install a').addEventListener('click',()=>{try{localStorage.setItem('balas-komen-app','1.4')}catch(e){}})}
 
 /* Masukkan app dari channel sekali sahaja. Petak yang sudah ada tidak digandakan. */
 async function addChannel(){
   const FLAG='balas-komen-channel',list=window.CHANNEL||[];
   try{if(native||!list.length||localStorage.getItem(FLAG))return}catch(e){return}
-  const same=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');
   try{
     const ids=list.map(c=>c.store).filter(Boolean).join(',');
     const j=await(await fetch('https://itunes.apple.com/lookup?country=my&id='+ids)).json();
@@ -303,7 +321,7 @@ async function addChannel(){
     for(const c of list){
       const names=[c.name,by.has(c.store)?shortName(by.get(c.store).trackName):c.name].map(same);
       let t=db.tiles.find(t=>names.includes(same(t.name)));
-      if(!t){t={id:uid(),name:c.name,icon:'',color:c.color||PLAIN[0],...got.get(c)};fresh.push(t)}
+      if(!t){t={id:uid(),name:c.name,icon:'',color:c.color||PLAIN[0],...got.get(c),...(got.has(c)?fromStore(by.get(c.store)):{})};fresh.push(t)}
       for(const [what,id] of c.v)replies.push({id:uid(),tile:t.id,text:`Cara ${what} ada dalam video ni ya: https://youtu.be/${id}`});
     }
     const at=db.tiles.findIndex(t=>!t.icon);
@@ -312,4 +330,58 @@ async function addChannel(){
     save(`${fresh.length} petak dari channel anda dimasukkan`,before);
   }catch(e){}
 }
-addChannel();
+/* Kemas kini logo di web: sekali setiap 12 jam, bandingkan dengan App Store. */
+const CHECK='balas-komen-logo';
+async function updateLogos(){
+  if(native)return;
+  try{if(Date.now()-(+localStorage.getItem(CHECK)||0)<12*36e5)return}catch(e){return}
+  const look=async(path,q)=>(await(await fetch(`https://itunes.apple.com/${path}?`+new URLSearchParams({country:'my',...q}))).json()).results;
+  try{
+    // Petak lama belum tahu nombor appnya. Rekod logo semasa tanpa menukarnya.
+    let linked=0;
+    for(const t of db.tiles.filter(t=>t.icon&&!t.store&&!t.pkg&&!t.lock)){
+      const known=(window.CHANNEL||[]).find(c=>c.store&&same(c.name)===same(t.name));
+      if(known){t.store=known.store;linked++;continue}
+      if(linked>40)break;
+      const hit=(await look('search',{term:t.name,entity:'software',limit:5})).find(a=>same(shortName(a.trackName))===same(t.name));
+      if(hit){t.store=hit.trackId;linked++}
+    }
+    const mine=db.tiles.filter(t=>t.store&&!t.lock);
+    const by=new Map(mine.length?(await look('lookup',{id:[...new Set(mine.map(t=>t.store))].join(',')})).map(a=>[a.trackId,a]):[]);
+    if(mine.length&&!by.size)return;
+    const changed=[];
+    await Promise.all(mine.map(async t=>{
+      const a=by.get(t.store);if(!a||!a.artworkUrl100)return;
+      const art=artOf(a.artworkUrl100);
+      if(!t.art){t.art=art;linked++;return}
+      if(t.art===art)return;
+      try{const l=await readLogo(await getBlob(a.artworkUrl100));changed.push({id:t.id,art,...l})}catch(e){}
+    }));
+    // db mungkin diubah semasa logo dimuat turun, jadi cari semula setiap petak.
+    const names=[];
+    for(const c of changed){const t=db.tiles.find(t=>t.id===c.id);if(!t||t.lock)continue;t.icon=c.icon;t.art=c.art;if(!t.own)t.color=c.color;names.push(t.name)}
+    try{localStorage.setItem(CHECK,Date.now())}catch(e){}
+    if(names.length)save(`Logo ${names.length>2?names.length+' app':names.join(' dan ')} dikemas kini. Tekan Hantar ke keyboard.`);
+    else if(linked)try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+  }catch(e){}
+}
+/* Dalam app: padankan petak dengan app yang dipasang, kemudian guna logo dari telefon. */
+async function updateFromPhone(){
+  let dirty=false;
+  try{
+    const wait=db.tiles.filter(t=>!t.pkg&&!t.lock&&t.icon);
+    if(wait.length){
+      const apps=new Map(JSON.parse(native.apps()).map(a=>[same(a.name),a.pkg]));
+      for(const t of wait){const p=apps.get(same(t.name));if(p){t.pkg=p;dirty=true}}
+    }
+    for(const t of [...db.tiles]){
+      if(!t.pkg||t.lock)continue;
+      const u=native.icon(t.pkg);if(!u)continue;
+      const l=await readLogo(toBlob(u));
+      if(l.icon!==t.icon){t.icon=l.icon;if(!t.own)t.color=l.color;dirty=true}
+    }
+  }catch(e){}
+  if(dirty){native.save(JSON.stringify(db));if(!document.querySelector('dialog[open]'))draw()}
+}
+if(native)setTimeout(updateFromPhone,700);
+else{addChannel().then(updateLogos);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateLogos()})}

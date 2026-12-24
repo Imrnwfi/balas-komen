@@ -1,8 +1,10 @@
 package my.balaskomen;
 
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
@@ -38,6 +40,8 @@ public class ReplyKeyboard extends InputMethodService {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<String, Bitmap> icons = new HashMap<String, Bitmap>();
+    /** Logo app yang dipasang. Dibaca semula hanya apabila app itu di-update. */
+    private final Map<String, Phone> phone = new HashMap<String, Phone>();
     private Replies data = new Replies();
     /** Petak yang sedang dibuka, atau "" untuk semua petak. */
     private String open = "";
@@ -112,6 +116,7 @@ public class ReplyKeyboard extends InputMethodService {
         if (restarting && !data.tiles.isEmpty()) return;
         data = Store.load(this);
         icons.clear();
+        for (Replies.Tile t : data.tiles) useInstalledLogo(t);
         open = "";
         lastInserted = "";
         draw();
@@ -121,6 +126,33 @@ public class ReplyKeyboard extends InputMethodService {
     public void onFinishInputView(boolean finishing) {
         super.onFinishInputView(finishing);
         handler.removeCallbacksAndMessages(null);
+    }
+
+    private static final class Phone { long updated; Bitmap icon; int color; }
+
+    private void useInstalledLogo(Replies.Tile t) {
+        if (t.pkg.isEmpty()) return;
+        try {
+            PackageManager pm = getPackageManager();
+            long updated = pm.getPackageInfo(t.pkg, 0).lastUpdateTime;
+            Phone p = phone.get(t.pkg);
+            if (p == null || p.updated != updated) {
+                p = new Phone();
+                p.updated = updated;
+                p.icon = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+                Drawable d = pm.getApplicationIcon(t.pkg);
+                d.setBounds(0, 0, 96, 96);
+                d.draw(new Canvas(p.icon));
+                int[] px = new int[96 * 96];
+                p.icon.getPixels(px, 0, 96, 0, 0, 96, 96);
+                p.color = Replies.mainColor(px, t.color);
+                phone.put(t.pkg, p);
+            }
+            icons.put(t.id, p.icon);
+            if (!t.ownColor) t.color = p.color;
+        } catch (PackageManager.NameNotFoundException e) {
+            // App sudah dibuang dari telefon: kekalkan logo yang disimpan.
+        }
     }
 
     private boolean landscape() { return getResources().getConfiguration().screenHeightDp < 480; }
@@ -217,7 +249,7 @@ public class ReplyKeyboard extends InputMethodService {
         TextView back = text("\u2039", 30);
         back.setPadding(dp(4), 0, dp(14), dp(5));
         head.addView(back);
-        if (!t.icon.isEmpty()) head.addView(logo(t, 30));
+        if (!t.icon.isEmpty() || icons.containsKey(t.id)) head.addView(logo(t, 30));
         TextView name = text(t.name, 17);
         name.setTypeface(MEDIUM);
         name.setSingleLine(true);

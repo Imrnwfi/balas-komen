@@ -22,6 +22,15 @@ public class RepliesTest {
         eq(0xFFFFFFFF, Replies.textOn(0xFF000000));
         eq(0xFFFFFFFF, Replies.textOn(0xFFFF0000));
         eq(0xFF241009, Replies.textOn(0xFFFFCC00));
+        int[] px = new int[100];
+        for (int i = 0; i < 100; i++) px[i] = i < 80 ? 0xFFFFFFFF : i < 99 ? 0xFFD01F2E : 0x00123456;
+        eq(0xFFD01F2E, Replies.mainColor(px, 0));
+        eq(7, Replies.mainColor(new int[3], 7));
+        Replies k = Replies.parse("{\"tiles\":[{\"id\":\"a\",\"name\":\"A\",\"pkg\":\"a.b\",\"own\":true},"
+                + "{\"id\":\"b\",\"name\":\"B\",\"pkg\":\"a.b\",\"lock\":true}],\"replies\":[]}");
+        eq("a.b", k.tiles.get(0).pkg);
+        eq(true, k.tiles.get(0).ownColor);
+        eq("", k.tiles.get(1).pkg);
         eq(" hai", Replies.withGap("i", "hai"));
         eq("hai", Replies.withGap(" ", "hai"));
         eq("hai", Replies.withGap(null, "hai"));

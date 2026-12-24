@@ -31,6 +31,10 @@ Keyboard tiada kebenaran internet, jadi ia tidak boleh menghantar apa yang ditai
 
 `docs/channel.js` menyenaraikan app yang kerap muncul dalam channel. Web memasukkannya sekali sahaja, bersama jawapan yang ada link video.
 
+## Logo dikemas kini sendiri
+
+Web membandingkan logo dengan App Store setiap 12 jam apabila dibuka. Keyboard membaca logo terus dari app yang dipasang. Logo atau warna yang dipilih sendiri tidak disentuh.
+
 ## Bina semula APK
 
 Lihat arahan di bahagian atas `android/build.sh`. Untuk setiap versi baharu, naikkan `versionCode` dalam `AndroidManifest.xml` dan guna kunci tandatangan yang sama. Jangan muat naik fail `.jks` ke GitHub.
