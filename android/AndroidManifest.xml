@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="my.balaskomen" android:versionCode="8" android:versionName="1.7">
+    package="my.balaskomen" android:versionCode="9" android:versionName="1.8">
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
     <!-- Sengaja tiada kebenaran INTERNET: keyboard ini tidak boleh menghantar data keluar. -->
     <!-- Untuk senarai app yang dipasang, supaya nama dan logonya boleh dijadikan petak. -->
@@ -20,6 +20,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+        <!-- Menerima jawapan dari web atau Setempat, kemudian terus tutup. -->
+        <activity android:name=".ImportActivity" android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:launchMode="singleTask"
+            android:taskAffinity="" android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

@@ -21,6 +21,12 @@ Untuk kembali ke keyboard biasa, tekan butang glob. Tekan lama untuk pilih keybo
 
 Untuk ke Balas Komen terus dari Gboard, matikan Emoji key dalam Preferences Gboard supaya glob keluar, kemudian ketik glob.
 
+Versi 1.8 guna kunci tandatangan baharu. Jika versi 1.7 atau lebih lama sudah dipasang, simpan jawapan melalui Sandaran, buang app lama, kemudian pasang yang baharu.
+
+## Kemas kini terus dari Setempat
+
+Tekan **Hantar ke keyboard** dalam Setempat, kemudian pilih **Sentiasa** dalam app ini. Selepas itu jawapan diganti tanpa ditanya. App bertanya semula jika jawapan pernah diubah dalam app ini, dan sentiasa bertanya bagi laman lain.
+
 ## Cari komen kerap di YouTube
 
 Web boleh membaca sehingga 1,000 komen awam terbaru dan mengumpulkan yang serupa. Anda perlukan API key YouTube Data API v3 sendiri; caranya ada dalam web. Jangan letak key dalam repo ini.

@@ -1,6 +1,7 @@
 package my.balaskomen;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,6 +16,21 @@ final class Store {
     static void save(Context c, String json) {
         c.getSharedPreferences("data", 0).edit().putString("json", json).apply();
     }
+
+    /** Data dari web atau Setempat. trust: kunci yang baru dipercayai, atau null jika tidak berubah. */
+    static void saveImport(Context c, String json, String signature, String trust) {
+        SharedPreferences p = c.getSharedPreferences("data", 0);
+        SharedPreferences.Editor e = p.edit().putString("json", json).putString("importSig", signature)
+                .putInt("imports", p.getInt("imports", 0) + 1);
+        if (trust != null) e.putString("trust", trust);
+        e.apply();
+    }
+
+    static String trustedKey(Context c) { return c.getSharedPreferences("data", 0).getString("trust", ""); }
+
+    static String importedSignature(Context c) { return c.getSharedPreferences("data", 0).getString("importSig", ""); }
+
+    static int imports(Context c) { return c.getSharedPreferences("data", 0).getInt("imports", 0); }
 
     static Replies load(Context c) {
         try {

@@ -1,8 +1,6 @@
 package my.balaskomen;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -20,7 +18,6 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
 import java.io.ByteArrayOutputStream;
 import java.util.Map;
 import java.util.TreeMap;
@@ -32,6 +29,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final String PAGE = "file:///android_asset/index.html";
     private WebView web;
+    private int shown;
     private ValueCallback<Uri[]> picking;
 
     @Override
@@ -70,13 +68,17 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl(PAGE);
-        handleImport(getIntent());
+        shown = Store.imports(this);
     }
 
+    /** Jawapan mungkin baru diganti oleh ImportActivity; paparkan yang terkini. */
     @Override
-    protected void onNewIntent(Intent i) {
-        super.onNewIntent(i);
-        handleImport(i);
+    protected void onStart() {
+        super.onStart();
+        int n = Store.imports(this);
+        if (n == shown) return;
+        shown = n;
+        web.loadUrl(PAGE);
     }
 
     @Override
@@ -103,37 +105,6 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         web.destroy();
         super.onDestroy();
-    }
-
-    /** Laman lain pun boleh membuka pautan ini, jadi pengguna mesti sahkan dahulu. */
-    private void handleImport(Intent i) {
-        Uri u = i == null ? null : i.getData();
-        if (u == null || !"balaskomen".equals(u.getScheme())) return;
-        setIntent(new Intent());
-        final String json;
-        final Replies r;
-        try {
-            json = new String(Base64.decode(u.getQueryParameter("d"), Base64.URL_SAFE), "UTF-8");
-            r = Replies.parse(json);
-        } catch (Exception e) {
-            Toast.makeText(this, "Data tidak sah. Hantar semula dari web.", Toast.LENGTH_LONG).show();
-            return;
-        }
-        StringBuilder sample = new StringBuilder("\n\nPetak: ");
-        for (int k = 0; k < r.tiles.size(); k++) sample.append(k == 0 ? "" : ", ").append(r.tiles.get(k).name);
-        new AlertDialog.Builder(this)
-                .setTitle("Ganti jawapan dalam keyboard?")
-                .setMessage("Data baharu ada " + r.count + " jawapan. Semua "
-                        + Store.load(this).count + " jawapan sekarang akan diganti." + sample)
-                .setNegativeButton("Batal", null)
-                .setPositiveButton("Ganti", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int w) {
-                        Store.save(MainActivity.this, json);
-                        web.loadUrl(PAGE);
-                        Toast.makeText(MainActivity.this, "Jawapan diganti", Toast.LENGTH_SHORT).show();
-                    }
-                }).show();
     }
 
     private InputMethodManager imm() {

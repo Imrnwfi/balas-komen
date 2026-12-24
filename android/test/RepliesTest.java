@@ -34,6 +34,19 @@ public class RepliesTest {
         eq(" hai", Replies.withGap("i", "hai"));
         eq("hai", Replies.withGap(" ", "hai"));
         eq("hai", Replies.withGap(null, "hai"));
+        String key = "0123456789abcdef0123456789abcdef";
+        eq(key, Replies.validKey(key));
+        for (String weak : new String[] {null, "", "abc", key + "Z"}) eq("", Replies.validKey(weak));
+        eq(true, Replies.silent(key, key, false));
+        eq(false, Replies.silent(key, key, true));
+        eq(false, Replies.silent(key, "", false));
+        eq(false, Replies.silent("", "", false));
+        eq(false, Replies.silent(key, key.replace('0', '1'), false));
+        String base = "{\"tiles\":[{\"id\":\"a\",\"name\":\"A\",\"color\":\"%s\"}],\"replies\":[{\"tile\":\"a\",\"text\":\"%s\"}]}";
+        String sig = Replies.parse(String.format(base, "#111111", "hai")).signature();
+        eq(sig, Replies.parse(String.format(base, "#222222", "hai")).signature());
+        eq(false, sig.equals(Replies.parse(String.format(base, "#111111", "helo")).signature()));
+        if (a.length > 1) eq(true, Replies.parse(new String(Files.readAllBytes(Paths.get(a[1])), "UTF-8")).count > 0);
         for (String bad : new String[] {"", "[]", "{}", "{\"tiles\":[],\"replies\":[{}]}"}) {
             boolean ok = false;
             try { Replies.parse(bad); } catch (org.json.JSONException e) { ok = true; }

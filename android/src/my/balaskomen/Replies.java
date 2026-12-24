@@ -65,6 +65,24 @@ final class Replies {
         return null;
     }
 
+    /** Nama petak dan jawapan sahaja: logo dan warna boleh berubah sendiri, jadi ia tidak dikira. */
+    String signature() {
+        JSONArray a = new JSONArray();
+        for (Tile t : tiles) {
+            a.put(t.name);
+            a.put(new JSONArray(t.texts));
+        }
+        return a.toString();
+    }
+
+    /** Kunci rawak dari Setempat, atau "" jika tiada atau terlalu mudah diteka. */
+    static String validKey(String k) { return k != null && k.matches("[0-9a-f]{32,64}") ? k : ""; }
+
+    /** Terus ganti tanpa bertanya? Tidak jika jawapan diubah dalam app ini, supaya perubahan itu tak hilang. */
+    static boolean silent(String key, String trusted, boolean edited) {
+        return !key.isEmpty() && key.equals(trusted) && !edited;
+    }
+
     /** Warna tulisan yang jelas di atas warna petak. Sama seperti onColor dalam app.js. */
     static int textOn(int c) {
         double l = 0.2126 * lin(c >> 16 & 255) + 0.7152 * lin(c >> 8 & 255) + 0.0722 * lin(c & 255);
