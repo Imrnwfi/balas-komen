@@ -91,11 +91,18 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
   <header id="homeBar"><h1>Balas Komen</h1><div class="links"><button class="link" id="bYt">Baca YouTube</button><button class="link" id="bBackup">Sandaran</button></div></header>
   <div class="note" id="setup" hidden><p id="setupText"></p><button class="btn main" id="setupBtn"></button></div>
   <div class="note" id="install" hidden>
-    <p>Pasang keyboard versi 1.5: petak lebih kecil, dan logo ikut app dalam telefon. Kalau dah ada versi lama, pasang terus di atasnya.</p>
+    <p>Pasang keyboard versi 1.6 untuk tukar terus dari Gboard dengan butang glob. Kalau dah ada versi lama, pasang terus di atasnya.</p>
     <a class="btn main" href="balas-komen.apk" download>Muat turun keyboard</a>
   </div>
   <main id="view"></main>
-  <section class="try" id="try" hidden><h2>Cuba di sini</h2><textarea id="box" aria-label="Ruangan komen" placeholder="Tekan sini untuk buka keyboard"></textarea></section>
+  <section class="try" id="try" hidden><h2>Cuba di sini</h2><textarea id="box" aria-label="Ruangan komen" placeholder="Tekan sini untuk buka keyboard"></textarea>
+    <details id="globe"><summary>Hidupkan butang glob di Gboard</summary><ol class="steps">
+      <li>Tekan kotak di atas supaya Gboard keluar.</li>
+      <li>Tekan lama butang koma, kemudian pilih ikon gear.</li>
+      <li>Buka Preferences (Keutamaan).</li>
+      <li>Hidupkan Show language switch key. Kalau pilihan itu kelabu, matikan Show emoji switch key dulu.</li>
+      <li>Kembali ke sini dan tekan glob di Gboard. Balas Komen akan keluar. Tekan glob lagi untuk kembali.</li>
+    </ol></details></section>
 </div>
 <div class="send" id="send"><button class="btn main" id="bSend"></button></div>
 
@@ -153,9 +160,9 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 </form></dialog>
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">Undo</button></div>
 
-<script src="default.js?v=16"></script>
-<script src="youtube.js?v=16"></script>
-<script src="channel.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="default.js?v=17"></script>
+<script src="youtube.js?v=17"></script>
+<script src="channel.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

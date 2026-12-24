@@ -17,7 +17,9 @@ Perlukan Android 6 atau lebih baharu.
 2. Buka app Balas Komen, tekan **Buka tetapan keyboard** dan hidupkan Balas Komen.
 3. Kembali ke app dan tekan **Pilih keyboard**.
 
-Untuk kembali ke keyboard biasa, tekan **ABC**.
+Untuk kembali ke keyboard biasa, tekan butang glob. Tekan lama untuk pilih keyboard lain.
+
+Untuk ke Balas Komen terus dari Gboard, hidupkan Preferences, Show language switch key dalam tetapan Gboard, kemudian tekan glob.
 
 ## Cari komen kerap di YouTube
 

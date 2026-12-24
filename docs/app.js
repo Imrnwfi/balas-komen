@@ -298,16 +298,16 @@ $('bSend').onclick=()=>{
 function route(){$('install').hidden=location.hash!=='#pasang';draw();scrollTo(0,0)}
 addEventListener('hashchange',route);
 window.refreshStatus=()=>{
-  if(!native)return;const s=native.status();$('setup').hidden=s===2;
-  $('setupText').textContent=s?'Keyboard sudah dihidupkan. Sekarang pilih Balas Komen sebagai keyboard.':'Hidupkan Balas Komen dalam senarai keyboard telefon, kemudian kembali ke sini.';
-  $('setupBtn').textContent=s?'Pilih keyboard':'Buka tetapan keyboard';
+  if(!native)return;const s=native.status();$('setup').hidden=s===2;if(s===1)$('globe').open=true;
+  $('setupText').textContent=s?'Keyboard sudah dihidupkan. Kekal guna Gboard dan tekan glob bila nak balas komen, atau buka Balas Komen sekarang.':'Hidupkan Balas Komen dalam senarai keyboard telefon, kemudian kembali ke sini.';
+  $('setupBtn').textContent=s?'Buka Balas Komen':'Buka tetapan keyboard';
   $('setupBtn').onclick=()=>s?native.pickKeyboard():native.enableKeyboard();
 };
 route();
 if(native){$('send').hidden=true;$('bYt').hidden=true;refreshStatus()}
-else if(isAndroid){let first=true;try{first=localStorage.getItem('balas-komen-app')!=='1.5'}catch(e){}
+else if(isAndroid){let first=true;try{first=localStorage.getItem('balas-komen-app')!=='1.6'}catch(e){}
   if(first)$('install').hidden=false;
-  document.querySelector('#install a').addEventListener('click',()=>{try{localStorage.setItem('balas-komen-app','1.5')}catch(e){}})}
+  document.querySelector('#install a').addEventListener('click',()=>{try{localStorage.setItem('balas-komen-app','1.6')}catch(e){}})}
 
 /* Masukkan app dari channel sekali sahaja. Petak yang sudah ada tidak digandakan. */
 async function addChannel(){

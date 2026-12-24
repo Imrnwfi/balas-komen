@@ -68,9 +68,7 @@ public class ReplyKeyboard extends InputMethodService {
 
         LinearLayout keys = new LinearLayout(this);
         keys.setPadding(dp(5), dp(6), dp(5), 0);
-        addKey(keys, "ABC", "Tukar ke keyboard biasa", 1.1f, new View.OnClickListener() {
-            @Override public void onClick(View v) { switchBack(); }
-        });
+        keys.addView(globeKey(), keyParams(1.1f));
         addKey(keys, "Buang", "Buang jawapan yang baru dimasukkan", 1.3f, new View.OnClickListener() {
             @Override public void onClick(View v) { undo(); }
         });
@@ -320,11 +318,35 @@ public class ReplyKeyboard extends InputMethodService {
         }
     }
 
+    private View globeKey() {
+        ImageView v = new ImageView(this);
+        v.setImageResource(R.drawable.globe);
+        v.setScaleType(ImageView.ScaleType.CENTER);
+        v.setBackground(coloured(color(R.color.hot)));
+        v.setContentDescription("Tukar ke keyboard biasa. Tekan lama untuk pilih keyboard.");
+        v.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View x) {
+                x.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                switchBack();
+            }
+        });
+        v.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View x) {
+                imm().showInputMethodPicker();
+                return true;
+            }
+        });
+        return v;
+    }
+
+    private InputMethodManager imm() { return (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE); }
+
+    /** Kembali ke keyboard sebelum ini; jika tiada, ke keyboard seterusnya; jika tiada juga, tunjuk senarai. */
     @SuppressWarnings("deprecation")
     private void switchBack() {
-        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         IBinder token = getWindow().getWindow().getAttributes().token;
-        if (!imm.switchToLastInputMethod(token)) imm.showInputMethodPicker();
+        if (!imm().switchToLastInputMethod(token) && !imm().switchToNextInputMethod(token, false))
+            imm().showInputMethodPicker();
     }
 
     private void openManager() {
@@ -345,10 +367,14 @@ public class ReplyKeyboard extends InputMethodService {
                 click.onClick(v);
             }
         });
+        row.addView(t, keyParams(weight));
+        return t;
+    }
+
+    private LinearLayout.LayoutParams keyParams(float weight) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(48), weight);
         p.setMargins(dp(3), 0, dp(3), 0);
-        row.addView(t, p);
-        return t;
+        return p;
     }
 
     private TextView text(String s, int sp) {
